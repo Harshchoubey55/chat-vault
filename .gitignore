@@ -1,0 +1,7 @@
+# chat exports and vaults must never be committed
+*.zip
+samples/
+_chat.txt
+chat.txt
+chat.md
+__pycache__/

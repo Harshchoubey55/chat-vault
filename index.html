@@ -1,0 +1,1320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<title>Chat Vault</title>
+<style>
+:root{
+  color-scheme:light dark;
+  --font:"Segoe UI",Roboto,"Helvetica Neue",Helvetica,"Lucida Grande",Arial,Ubuntu,Cantarell,"Fira Sans",sans-serif,"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji";
+  --bg:#eae6df;--panel:#fff;--head:#f0f2f5;--field:#f0f2f5;--line:#e9edef;--line2:#d1d7db;
+  --ink:#111b21;--sub:#667781;--accent:#00a884;--accent-d:#008069;--onacc:#fff;--link:#027eb5;
+  --wall:#efeae2;--dot:rgba(11,20,26,.045);--in:#fff;--out:#d9fdd3;--oline:#b8e6b0;--chip:#fff;--sysbg:#ffeecd;--systx:#54656f;
+  --qbg:rgba(11,20,26,.05);--hover:#f5f6f6;--active:#f0f2f5;--sel:rgba(0,168,132,.15);--mark:rgba(255,196,0,.45);
+  --warn:#fff4d6;--warntx:#5c4300;--danger:#d93b3b;--shadow:0 1px .5px rgba(11,20,26,.13);--band:#00a884;--brand:#fff;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+  --bg:#0c1317;--panel:#111b21;--head:#202c33;--field:#202c33;--line:#222d34;--line2:#3b4a54;
+  --ink:#e9edef;--sub:#8696a0;--accent:#00a884;--accent-d:#00c896;--onacc:#0b141a;--link:#53bdeb;
+  --wall:#0b141a;--dot:rgba(255,255,255,.03);--in:#202c33;--out:#005c4b;--oline:#0f7a64;--chip:#182229;--sysbg:#182229;--systx:#ffd279;
+  --qbg:rgba(0,0,0,.25);--hover:#202c33;--active:#2a3942;--sel:rgba(0,168,132,.2);--mark:rgba(255,196,0,.35);
+  --warn:#2b2414;--warntx:#ffd279;--danger:#f15c6d;--shadow:0 1px .5px rgba(0,0,0,.3);--band:#103d35;--brand:#e9edef;
+}}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark;
+  --bg:#0c1317;--panel:#111b21;--head:#202c33;--field:#202c33;--line:#222d34;--line2:#3b4a54;
+  --ink:#e9edef;--sub:#8696a0;--accent:#00a884;--accent-d:#00c896;--onacc:#0b141a;--link:#53bdeb;
+  --wall:#0b141a;--dot:rgba(255,255,255,.03);--in:#202c33;--out:#005c4b;--oline:#0f7a64;--chip:#182229;--sysbg:#182229;--systx:#ffd279;
+  --qbg:rgba(0,0,0,.25);--hover:#202c33;--active:#2a3942;--sel:rgba(0,168,132,.2);--mark:rgba(255,196,0,.35);
+  --warn:#2b2414;--warntx:#ffd279;--danger:#f15c6d;--shadow:0 1px .5px rgba(0,0,0,.3);--band:#103d35;--brand:#e9edef;
+}
+[hidden]{display:none!important}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.45 var(--font);-webkit-font-smoothing:antialiased;overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+.i{width:22px;height:22px;fill:currentColor;flex:none;display:block}
+.i.sm{width:16px;height:16px}.i.st{width:13px;height:13px}
+.i.flip{transform:scaleX(-1);width:18px;height:18px;color:var(--sub)}
+.ib{width:40px;height:40px;border:0;border-radius:50%;background:none;color:var(--sub);display:grid;place-items:center;cursor:pointer;flex:none;padding:0}
+.ib:hover{background:rgba(127,127,127,.14)}
+.ib:focus-visible,.btn:focus-visible,.item:focus-visible,.chip:focus-visible,.linkbtn:focus-visible,.quote:focus-visible,.mimg:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 20px;border-radius:24px;border:1px solid var(--line2);background:var(--panel);color:var(--accent-d);font-weight:600;cursor:pointer;white-space:nowrap}
+.btn:hover{background:var(--hover)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--onacc)}
+.btn.pri:hover{filter:brightness(.95)}
+.btn.danger{background:var(--danger);border-color:var(--danger);color:#fff}
+.btn.danger-o{color:var(--danger)}
+.btn.sm{min-height:32px;padding:0 14px;font-size:13.5px}
+.btn:disabled{opacity:.6;cursor:default}
+.linkbtn{display:block;background:none;border:0;color:var(--accent-d);font-weight:600;padding:10px 0 0;cursor:pointer;text-align:left}
+.linkbtn.dan{color:var(--danger);font-weight:500}
+input[type=password],input[type=text],input[type=search],input[type=date],input:not([type]),select{height:44px;border:1px solid var(--line2);border-radius:8px;padding:0 12px;background:var(--panel);font-size:16px;width:100%;outline:none}
+input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 2px var(--sel)}
+.muted{color:var(--sub)}
+/* start / unlock */
+.gate{position:fixed;inset:0;overflow-y:auto;background:var(--bg)}
+.gate::before{content:"";position:absolute;inset:0 0 auto;height:222px;background:var(--band)}
+.g-wrap{position:relative;max-width:1000px;margin:0 auto;padding:26px 16px 40px}
+.g-brand{display:flex;align-items:center;gap:10px;color:var(--brand);font-weight:600;font-size:15px;margin:0 0 26px 4px}
+.g-card{background:var(--panel);border-radius:8px;box-shadow:0 17px 50px rgba(11,20,26,.19),0 12px 15px rgba(11,20,26,.14);padding:clamp(24px,5vw,56px);display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(24px,4vw,56px);align-items:center}
+.g-card h1{font-size:clamp(28px,4vw,38px);line-height:1.1;font-weight:300;margin:0 0 12px;text-wrap:balance}
+.g-lede{color:var(--sub);font-size:16px;margin:0 0 24px;max-width:46ch}
+.drop{border:2px dashed var(--line2);border-radius:12px;padding:24px 18px;text-align:center}
+.drop .i{width:40px;height:40px;margin:0 auto;color:var(--accent)}
+.drop b{display:block;font-size:16px;margin:8px 0 4px}
+.drop span{color:var(--sub);font-size:14px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:16px}
+.unlock form{display:flex;gap:10px;flex-wrap:wrap}
+.unlock input{flex:1 1 220px;width:auto}
+.err{color:var(--danger);min-height:1.4em;margin:8px 0 0;font-size:14px}
+.g-points{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:12px}
+.g-points li{display:flex;gap:10px;color:var(--sub);font-size:14px}
+.g-points li b{color:var(--ink);font-weight:600}
+.g-points .i{color:var(--accent);width:20px;height:20px}
+.art{display:block;width:100%;height:auto}
+.a-sh{fill:rgba(11,20,26,.09)}.a-wall{fill:var(--wall)}.a-in{fill:var(--in)}.a-out{fill:var(--out)}.a-line{fill:var(--line2)}.a-oline{fill:var(--oline)}.a-ring{fill:var(--panel)}.a-acc{fill:var(--accent)}.a-w{fill:#fff}.a-ws{fill:none;stroke:#fff;stroke-width:4;stroke-linecap:round}
+/* app */
+.main{position:fixed;inset:0;display:grid;grid-template-columns:minmax(300px,32%) minmax(0,1fr);background:var(--panel)}
+.side{display:flex;flex-direction:column;border-right:1px solid var(--line);background:var(--panel);min-height:0}
+.head{height:60px;flex:none;display:flex;align-items:center;gap:4px;padding:0 10px 0 16px;background:var(--head);position:relative}
+.brand{font-weight:600;font-size:19px;flex:1}
+.search{padding:8px 12px 4px}
+.sbox{display:flex;align-items:center;gap:12px;height:38px;padding:0 12px;border-radius:8px;background:var(--field);color:var(--sub)}
+.sbox .i{width:18px;height:18px}
+.sbox input{border:0;background:none;height:100%;padding:0;flex:1;font-size:15px;box-shadow:none}
+.chips{display:flex;gap:8px;padding:6px 12px 8px;overflow-x:auto}
+.chip{height:32px;padding:0 14px;border-radius:16px;border:0;background:var(--field);color:var(--sub);cursor:pointer;font-size:14px;white-space:nowrap}
+.chip.on{background:var(--sel);color:var(--accent-d);font-weight:600}
+.list{flex:1;overflow-y:auto;min-height:0}
+.item{display:flex;align-items:center;gap:14px;width:100%;padding:0 0 0 14px;border:0;background:none;text-align:left;cursor:pointer;min-height:72px}
+.item:hover{background:var(--hover)}.item.on{background:var(--active)}
+.it-main{flex:1;align-self:stretch;display:flex;flex-direction:column;justify-content:center;gap:2px;border-bottom:1px solid var(--line);padding:10px 14px 10px 0}
+.it-top{display:flex;align-items:baseline;gap:8px}
+.it-name{flex:1;font-size:16.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it-time{font-size:12px;color:var(--sub);white-space:nowrap}
+.it-sub{display:flex;align-items:center;gap:4px;color:var(--sub);font-size:14px}
+.it-sub .tx{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it-sub.wrap .tx{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.av{width:48px;height:48px;border-radius:50%;background:var(--c,#8696a0);color:#fff;display:grid;place-items:center;font-weight:600;font-size:17px;flex:none}
+.av .i{width:26px;height:26px}
+.av.soft{background:var(--field);color:var(--sub)}
+.av.big{width:96px;height:96px;font-size:34px}.av.big .i{width:48px;height:48px}
+.head .av{width:40px;height:40px;font-size:15px}.head .av .i{width:22px;height:22px}
+.sec{padding:16px 16px 6px;color:var(--accent-d);font-size:14px;font-weight:600}
+.none{padding:22px 20px;color:var(--sub);text-align:center;margin:0}
+.ban{margin:2px 12px 8px;padding:10px 12px;border-radius:8px;background:var(--field);display:flex;gap:10px;align-items:center;font-size:13.5px;line-height:1.35}
+.ban.warn{background:var(--warn);color:var(--warntx)}
+.ban span{flex:1}
+.pane{position:relative;display:flex;flex-direction:column;min-height:0;background:var(--wall)}
+.empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 24px;background:var(--head);border-bottom:6px solid var(--accent);overflow-y:auto}
+.empty .art{width:min(300px,64%)}
+.empty h2{font-weight:300;font-size:32px;line-height:1.1;margin:22px 0 8px}
+.empty p{color:var(--sub);max-width:52ch;margin:0 auto}
+.tips{color:var(--sub);text-align:left;max-width:440px;margin:18px auto 0;padding-left:20px;font-size:14px}
+.tips li{margin:4px 0}
+.lockline{display:flex!important;gap:6px;align-items:center;justify-content:center;margin-top:26px!important;font-size:13px}
+.chat{flex:1;display:flex;flex-direction:column;min-height:0}
+.ch-t{flex:1;cursor:pointer;padding-left:8px;overflow:hidden}
+.ch-name{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ch-sub{font-size:13px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.back{display:none}
+.bar{display:flex;align-items:center;gap:8px;padding:8px 10px 8px 14px;background:var(--head);border-top:1px solid var(--line);flex:none;flex-wrap:wrap}
+.bar input{height:38px;flex:1 1 160px;width:auto}
+.cnt{font-size:13px;color:var(--sub);white-space:nowrap;min-width:4.5em;text-align:right}
+.selbar{position:absolute;inset:0;display:flex;align-items:center;gap:6px;padding:0 10px;background:var(--head);z-index:3}
+.selbar b{flex:1;font-weight:500;padding-left:6px}
+.msgs{position:relative;flex:1;overflow-y:auto;min-height:0;padding:10px clamp(10px,6%,64px) 18px;background-color:var(--wall);background-image:radial-gradient(var(--dot) 1px,transparent 1.5px);background-size:18px 18px;overscroll-behavior:contain;outline:none}
+.row{display:flex;padding:1px 0}
+.row.tail{margin-top:8px}
+.row.out{justify-content:flex-end}
+.row.sel{background:var(--sel);margin-inline:calc(-1 * clamp(10px,6%,64px));padding-inline:clamp(10px,6%,64px)}
+.bub{position:relative;max-width:min(78%,620px);padding:6px 8px 7px 9px;border-radius:8px;background:var(--in);box-shadow:var(--shadow);font-size:14.5px;line-height:1.42;overflow-wrap:anywhere;cursor:default}
+.out .bub{background:var(--out)}
+.tail.in .bub{border-top-left-radius:0}.tail.out .bub{border-top-right-radius:0}
+.tail .bub::before{content:"";position:absolute;top:0;width:8px;height:13px}
+.tail.in .bub::before{left:-8px;background:var(--in);clip-path:polygon(0 0,100% 0,100% 100%)}
+.tail.out .bub::before{right:-8px;background:var(--out);clip-path:polygon(0 0,100% 0,0 100%)}
+.who{font-size:13px;font-weight:600;margin-bottom:2px}
+.txt{white-space:pre-wrap}
+.txt .sp{display:inline-block;height:1px;vertical-align:baseline}
+.txt.jumbo{font-size:40px;line-height:1.15}
+.txt.del{font-style:italic;color:var(--sub);display:flex;align-items:center;gap:6px;white-space:normal}
+.txt a{color:var(--link)}
+.txt code{font-family:Consolas,"Courier New",monospace;font-size:13px}
+.meta{position:absolute;right:8px;bottom:5px;display:flex;align-items:center;gap:3px;font-size:11.5px;color:var(--sub);white-space:nowrap;line-height:1}
+.notext .meta{position:static;justify-content:flex-end;margin-top:4px}
+mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 1px}
+.day{display:flex;justify-content:center;position:sticky;top:6px;z-index:2;margin:10px 0 6px;pointer-events:none}
+.day span{background:var(--chip);color:var(--sub);font-size:12.5px;padding:5px 12px 6px;border-radius:8px;box-shadow:var(--shadow)}
+.sys{display:flex;justify-content:center;margin:8px 0}
+.sys span{max-width:min(90%,560px);background:var(--sysbg);color:var(--systx);font-size:12.5px;padding:6px 12px;border-radius:8px;text-align:center;box-shadow:var(--shadow);white-space:pre-wrap}
+.more{text-align:center;color:var(--sub);font-size:13px;padding:12px}
+.quote{display:block;width:100%;text-align:left;background:var(--qbg);border:0;border-left:4px solid var(--qc);border-radius:6px;padding:5px 9px 6px;margin:2px 0 5px;font-size:13.5px;color:inherit}
+.quote.link{cursor:pointer}
+.quote b{display:block;color:var(--qc);font-size:13px;font-weight:600}
+.quote span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;color:var(--sub);white-space:pre-wrap}
+.mimg{display:block;border:0;padding:0;background:var(--qbg);border-radius:6px;overflow:hidden;width:min(330px,62vw);aspect-ratio:4/3;cursor:zoom-in;margin-bottom:4px}
+.mimg img{width:100%;height:100%;object-fit:cover;display:block}
+.mvid{display:block;width:min(330px,62vw);border-radius:6px;background:#000;margin-bottom:4px}
+.maud{display:block;width:min(300px,60vw);margin-bottom:4px}
+.mchip{display:flex;gap:10px;align-items:center;background:var(--qbg);border-radius:6px;padding:10px 12px;margin-bottom:4px;min-width:min(240px,58vw)}
+.mchip b{display:block;font-weight:500;overflow-wrap:anywhere}
+.mchip small{display:block;color:var(--sub);font-size:12.5px}
+.mchip .i{color:var(--sub);width:28px;height:28px}
+.flash .bub{animation:fl 1.8s ease-out}
+@keyframes fl{0%,35%{box-shadow:0 0 0 3px var(--accent)}100%{box-shadow:var(--shadow)}}
+@media (prefers-reduced-motion:reduce){.flash .bub{animation:none;outline:3px solid var(--accent)}}
+.info{position:absolute;top:0;right:0;bottom:0;width:min(400px,100%);background:var(--panel);z-index:6;display:flex;flex-direction:column;box-shadow:-2px 0 14px rgba(11,20,26,.16)}
+.info .head b{font-weight:500;font-size:16px;padding-left:8px}
+.ibody{overflow-y:auto;flex:1;padding:0 0 28px}
+.ihero{text-align:center;padding:28px 20px 20px;border-bottom:8px solid var(--head)}
+.ihero .av{margin:0 auto 14px}
+.ihero h2{font-size:22px;font-weight:400;margin:0 0 4px;overflow-wrap:anywhere}
+.ihero p{color:var(--sub);margin:0}
+.ibody h3{font-size:14px;color:var(--sub);font-weight:500;margin:20px 20px 10px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border-bottom:8px solid var(--head)}
+.stats div{background:var(--panel);padding:14px 20px}
+.stats b{display:block;font-size:20px;font-weight:500;white-space:nowrap}
+.stats span{color:var(--sub);font-size:13px}
+.prow{display:grid;grid-template-columns:10px minmax(0,1fr) 28% auto;gap:10px;align-items:center;padding:6px 20px;font-size:14px}
+.dot{width:10px;height:10px;border-radius:50%}
+.pn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pb{height:6px;background:var(--field);border-radius:3px;overflow:hidden}.pb i{display:block;height:100%;border-radius:3px}
+.prow b,.mrow b{font-weight:500;font-variant-numeric:tabular-nums;text-align:right;min-width:3em;white-space:nowrap}
+.months{padding:0 20px;display:grid;gap:3px}
+.mrow{display:grid;grid-template-columns:5.4em minmax(0,1fr) 3.6em;gap:8px;align-items:center;font-size:13px;color:var(--sub)}
+.mrow span{white-space:nowrap}
+.mrow i{display:block;height:8px;background:var(--accent);border-radius:2px}
+.mrow b{color:var(--ink)}
+.files{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:0 20px}
+.files .mimg{width:100%;aspect-ratio:1}.files .mchip{min-width:0;grid-column:1/-1}
+.acts{display:flex;gap:10px;justify-content:flex-end;align-items:center;margin-top:20px;flex-wrap:wrap}
+.acts.col{flex-direction:column;align-items:stretch;padding:0 20px;margin-top:0}
+.acts .grow{flex:1;overflow-wrap:anywhere}
+.ibody .src{padding:0 20px;font-size:13px}
+/* dialogs */
+.modal{position:fixed;inset:0;z-index:50;background:rgba(11,20,26,.6);display:grid;place-items:center;padding:16px}
+.dlg{width:min(460px,100%);max-height:calc(100dvh - 32px);overflow-y:auto;background:var(--panel);border-radius:12px;padding:24px;box-shadow:0 17px 50px rgba(11,20,26,.3)}
+.dlg.wide{width:min(640px,100%)}
+.dlg h2{font-size:20px;font-weight:500;margin:0 0 10px}
+.dlg h3{font-size:14px;color:var(--sub);font-weight:500;margin:18px 0 8px}
+.dlg p{color:var(--sub);margin:0 0 14px}
+.fld{display:block;margin:0 0 14px}.fld>span{display:block;font-size:13.5px;color:var(--sub);margin-bottom:6px}.fld small{display:block;color:var(--sub);font-size:13px;margin-top:6px}
+.chk{display:flex;gap:10px;align-items:flex-start;margin:12px 0;cursor:pointer}
+.chk input{width:18px;height:18px;margin:2px 0 0;accent-color:var(--accent);flex:none}
+.meter{height:6px;border-radius:3px;background:var(--field);overflow:hidden;margin:-4px 0 6px}
+.meter i{display:block;height:100%;width:0;background:var(--danger);transition:width .2s}
+.meter i[data-l=okay]{background:#d69e00}.meter i[data-l=strong]{background:var(--accent)}
+.hint{font-size:13px!important;margin:0 0 4px!important}
+.prog{height:6px;border-radius:3px;background:var(--field);overflow:hidden;margin:16px 0}
+.prog i{display:block;height:100%;background:var(--accent);width:0;transition:width .2s}
+.prog i.ind{width:40%!important;animation:ind 1.1s ease-in-out infinite}
+@keyframes ind{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
+.maprow{display:grid;grid-template-columns:minmax(0,1fr) 18px minmax(0,1.3fr);gap:10px;align-items:center;margin:8px 0}
+.maprow span{overflow-wrap:anywhere}
+.rep{padding-left:20px;margin:0 0 8px}.rep li{margin:5px 0;color:var(--sub)}.rep b{color:var(--ink)}
+.lb img{display:block;max-width:100%;max-height:calc(100dvh - 160px);margin:0 auto;border-radius:6px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#323739;color:#fff;padding:12px 18px;border-radius:8px;font-size:14px;z-index:60;max-width:calc(100% - 32px);box-shadow:0 6px 20px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+.veil{position:fixed;inset:0;z-index:40;background:rgba(127,127,127,.28);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);display:grid;place-items:center;cursor:pointer;text-align:center}
+.veil>div{display:grid;justify-items:center;gap:6px;background:var(--panel);padding:22px 28px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+.veil .i{color:var(--accent);width:30px;height:30px}
+.veil small{color:var(--sub);font-size:13.5px}
+.dropov{position:fixed;inset:12px;border:3px dashed var(--accent);border-radius:16px;background:rgba(0,168,132,.14);z-index:45;display:grid;place-items:center;font-size:18px;font-weight:600;color:var(--accent-d);pointer-events:none}
+@media (max-width:760px){
+  .g-card{grid-template-columns:minmax(0,1fr)}
+  .g-art{order:-1;max-width:280px;margin:0 auto;width:100%}
+  .g-art .g-points{display:none}
+  .g-points.m{display:grid!important}
+  .main{grid-template-columns:minmax(0,1fr)}
+  .pane{display:none}
+  .main.open .side{display:none}
+  .main.open .pane{display:flex}
+  .back{display:grid}
+  .chat .head{padding-left:4px}
+  .bub{max-width:86%;font-size:15.5px}
+  .msgs{padding-inline:10px}
+  .row.sel{margin-inline:-10px;padding-inline:10px}
+  .ib{width:44px;height:44px}
+  .info{width:100%}
+}
+@media (min-width:761px){.g-points.m{display:none}}
+</style>
+</head>
+<body>
+<section id="gate" class="gate" hidden>
+  <div class="g-wrap">
+    <div class="g-brand"><span data-ic="lock"></span>Chat Vault</div>
+    <div class="g-card">
+      <div>
+        <h1 id="gTitle">Read every chat you exported, in one place</h1>
+        <p class="g-lede" id="gSub">Drop in all your chat zips at once. Each one becomes its own chat you can open, search and star, and nothing leaves this device.</p>
+        <div id="gUnlock" class="unlock" hidden>
+          <form id="gForm"><input type="password" id="gPass" placeholder="Passphrase" autocomplete="current-password" aria-label="Passphrase"><button class="btn pri" id="gGo">Unlock</button></form>
+          <p class="err" id="gErr" role="alert"></p>
+          <button class="linkbtn" data-act="g-other">Open a different vault file, or start fresh</button>
+          <button class="linkbtn dan" data-act="g-forget" id="gForget">Forget the vault saved on this device</button>
+        </div>
+        <div id="gStart">
+          <div class="drop">
+            <span data-ic="add"></span>
+            <b>Drop your chat .zip files here</b>
+            <span>All of them at once, a whole folder, or your vault file.</span>
+            <div class="btns"><button class="btn pri" data-act="pick-files">Choose files</button><button class="btn" data-act="pick-dir" data-desk>Choose a folder</button></div>
+          </div>
+          <button class="linkbtn" data-act="g-back" id="gBack" hidden>Back to the vault saved on this device</button>
+        </div>
+        <ul class="g-points m">
+          <li><span data-ic="check"></span><span><b>Stays on this device.</b> Your browser reads the files. This page is blocked from connecting to the internet.</span></li>
+          <li><span data-ic="check"></span><span><b>Locked with your passphrase.</b> AES-256 encryption. The passphrase is never stored.</span></li>
+          <li><span data-ic="check"></span><span><b>Works offline.</b> Try it with Wi-Fi off.</span></li>
+        </ul>
+      </div>
+      <div class="g-art">
+        <div data-art></div>
+        <ul class="g-points">
+          <li><span data-ic="check"></span><span><b>Stays on this device.</b> Your browser reads the files. This page is blocked from connecting to the internet.</span></li>
+          <li><span data-ic="check"></span><span><b>Locked with your passphrase.</b> AES-256 encryption. The passphrase is never stored.</span></li>
+          <li><span data-ic="check"></span><span><b>Works offline.</b> Try it with Wi-Fi off.</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div id="main" class="main" hidden>
+  <aside class="side">
+    <header class="head">
+      <span class="brand">Chat Vault</span>
+      <button class="ib" data-act="import" title="Add chats" aria-label="Add chats"><span data-ic="add"></span></button>
+      <button class="ib" data-act="settings" title="Settings" aria-label="Settings"><span data-ic="sliders"></span></button>
+      <button class="ib" data-act="lock" title="Lock now" aria-label="Lock now"><span data-ic="lock"></span></button>
+    </header>
+    <div class="search"><label class="sbox"><span data-ic="search"></span><input id="q" type="search" placeholder="Search all chats and messages" autocomplete="off" aria-label="Search all chats and messages"></label></div>
+    <div class="chips"><button class="chip on" data-f="all">All</button><button class="chip" data-f="groups">Groups</button><button class="chip" data-f="starred">Starred</button></div>
+    <div id="banner"></div>
+    <div id="list" class="list"></div>
+  </aside>
+  <section class="pane">
+    <div id="empty" class="empty">
+      <div data-art style="width:min(300px,64%)"></div>
+      <h2>Your chats, unlocked</h2>
+      <p id="emStats"></p>
+      <ul class="tips">
+        <li>The search box on the left looks through every chat at once.</li>
+        <li>Tap a message to star it or copy it.</li>
+        <li>Open a chat's info to hide it, rename it, or merge in someone else's export of it.</li>
+      </ul>
+      <p class="lockline"><span data-ic="lock" class="sm"></span><span id="emLock"></span></p>
+    </div>
+    <div id="chat" class="chat" hidden>
+      <header class="head">
+        <button class="ib back" data-act="back" aria-label="Back to chats"><span data-ic="back"></span></button>
+        <span id="chAv"></span>
+        <div class="ch-t" data-act="info"><div class="ch-name" id="chName"></div><div class="ch-sub" id="chSub"></div></div>
+        <button class="ib" data-act="find" title="Search in this chat" aria-label="Search in this chat"><span data-ic="search"></span></button>
+        <button class="ib" data-act="date" title="Jump to a date" aria-label="Jump to a date"><span data-ic="calendar"></span></button>
+        <button class="ib" data-act="info" title="Chat info" aria-label="Chat info"><span data-ic="info"></span></button>
+        <div id="selBar" class="selbar" hidden>
+          <button class="ib" data-act="sel-x" aria-label="Cancel"><span data-ic="close"></span></button><b>1 selected</b>
+          <button class="ib" data-act="sel-star" id="selStar" aria-label="Star"><span data-ic="staro"></span></button>
+          <button class="ib" data-act="sel-copy" aria-label="Copy text"><span data-ic="copy"></span></button>
+        </div>
+      </header>
+      <div id="findBar" class="bar" hidden>
+        <input id="findIn" type="search" placeholder="Search in this chat" autocomplete="off" aria-label="Search in this chat">
+        <span class="cnt" id="findCnt"></span>
+        <button class="ib" data-act="find-up" title="Older match" aria-label="Older match"><span data-ic="up"></span></button>
+        <button class="ib" data-act="find-down" title="Newer match" aria-label="Newer match"><span data-ic="down"></span></button>
+        <button class="ib" data-act="bar-x" aria-label="Close search"><span data-ic="close"></span></button>
+      </div>
+      <div id="dateBar" class="bar" hidden>
+        <input id="dateIn" type="date" aria-label="Date to jump to">
+        <button class="btn sm pri" data-act="date-go">Go</button>
+        <button class="btn sm" data-act="date-first">First</button>
+        <button class="btn sm" data-act="date-last">Latest</button>
+        <button class="ib" data-act="bar-x" aria-label="Close"><span data-ic="close"></span></button>
+      </div>
+      <div id="msgs" class="msgs" tabindex="-1"></div>
+    </div>
+    <aside id="info" class="info" hidden></aside>
+  </section>
+</div>
+
+<div id="modal" class="modal" hidden></div>
+<div id="veil" class="veil" hidden><div><span data-ic="lock"></span><b>Hidden while you're away</b><small>Click or tap to show</small></div></div>
+<div id="dropov" class="dropov" hidden>Drop to add chats</div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<input type="file" id="inFiles" multiple accept=".zip,.txt,.md,application/zip" hidden>
+<input type="file" id="inDir" webkitdirectory multiple hidden>
+
+<script>
+(() => {
+'use strict';
+/* ---------- constants & helpers ---------- */
+const APP = 'chat-vault', VER = 1, ITER = 600000, WIN = 240, MAXWIN = 720;
+const DEFAULT_ME = ['You'];
+const PAL = ['#d6459d','#2f7cf6','#11a37f','#e0703e','#8b5cf6','#bf8f00','#0ea5e9','#e0245e','#5f9e12','#c026d3','#6366f1','#0891b2'];
+const MON = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const INVIS = /[‎‏‪-‮⁦-⁩﻿]/g;
+const te = new TextEncoder(), td = new TextDecoder();
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rid = () => [...crypto.getRandomValues(new Uint8Array(8))].map(b => b.toString(16).padStart(2, '0')).join('');
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const nf = n => Number(n).toLocaleString();
+const coarse = matchMedia('(pointer:coarse)').matches;
+const P = {
+  search:'M10.5 4a6.5 6.5 0 1 0 4.03 11.6l4.43 4.43 1.41-1.41-4.43-4.43A6.5 6.5 0 0 0 10.5 4Zm0 2a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9Z',
+  star:'m12 2.5 3 6.1 6.7 1-4.9 4.7 1.2 6.7-6-3.2-6 3.2 1.2-6.7-4.9-4.7 6.7-1L12 2.5Z',
+  staro:'m12 6.9 1.3 2.7.5 1 1.1.2 3 .4-2.2 2.1-.8.8.2 1.1.5 3-2.7-1.4-.9-.5-.9.5-2.7 1.4.5-3 .2-1.1-.8-.8-2.2-2.1 3-.4 1.1-.2.5-1L12 6.9m0-4.4L9 8.6l-6.7 1 4.9 4.7-1.2 6.7 6-3.2 6 3.2-1.2-6.7 4.9-4.7-6.7-1L12 2.5Z',
+  add:'M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6V5Z',
+  sliders:'M4 6h9v2H4V6Zm13 0h3v2h-3v2h-2V4h2v2ZM4 16h3v-2h2v6H7v-2H4v-2Zm7 0h9v2h-9v-2Zm-7-5h12v2H4v-2Zm14 0h2v2h-2v-2Z',
+  lock:'M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5Zm-3 8V7a3 3 0 1 1 6 0v3H9Zm3 3.5a2 2 0 0 1 1 3.7V19h-2v-1.8a2 2 0 0 1 1-3.7Z',
+  back:'M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20v-2Z',
+  calendar:'M7 2h2v2h6V2h2v2h2a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2V2ZM5 10v9h14v-9H5Zm2 2h4v4H7v-4Z',
+  info:'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-1 5h2v2h-2V7Zm0 4h2v6h-2v-6Z',
+  close:'m6.4 5 5.6 5.6L17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6 10.6 12 5 6.4 6.4 5Z',
+  up:'m12 8-6 6 1.4 1.4 4.6-4.6 4.6 4.6L18 14l-6-6Z',
+  down:'m12 16 6-6-1.4-1.4-4.6 4.6-4.6-4.6L6 10l6 6Z',
+  copy:'M8 3h11a2 2 0 0 1 2 2v11h-2V5H8V3ZM5 7h10a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Zm0 2v11h10V9H5Z',
+  image:'M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm0 2v10.6l3.5-3.5 3 3 4-4.5L19 14V5H5Zm4 1.5a2 2 0 1 1 0 4 2 2 0 0 1 0-4Z',
+  video:'M4 5h11a2 2 0 0 1 2 2v2.5l4-3v11l-4-3V17a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z',
+  mic:'M12 2a3 3 0 0 1 3 3v6a3 3 0 1 1-6 0V5a3 3 0 0 1 3-3Zm-7 9h2a5 5 0 0 0 10 0h2a7 7 0 0 1-6 6.9V21h-2v-3.1A7 7 0 0 1 5 11Z',
+  file:'M6 2h8l6 6v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Zm7 1.5V9h5.5L13 3.5Z',
+  ban:'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 2a8 8 0 0 1 6.3 12.9L7.1 5.7A8 8 0 0 1 12 4ZM5.7 7.1l11.2 11.2A8 8 0 0 1 5.7 7.1Z',
+  group:'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm7.5 0a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM2 20c0-3.3 3.1-6 7-6s7 2.7 7 6v1H2v-1Zm15.5-6c-.6 0-1.2.1-1.8.2A7.5 7.5 0 0 1 18 20v1h4v-1c0-3.3-2-6-4.5-6Z',
+  check:'M9.5 16.2 5.3 12l-1.4 1.4 5.6 5.6L20.1 8.4 18.7 7l-9.2 9.2Z'
+};
+const ic = (n, cls = '') => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
+const ART = `<svg class="art" viewBox="0 0 320 240" aria-hidden="true"><ellipse class="a-sh" cx="160" cy="227" rx="118" ry="9"/><rect class="a-wall" x="38" y="14" width="244" height="202" rx="20"/>
+<path class="a-in" d="M52 40h128a9 9 0 0 1 9 9v22a9 9 0 0 1-9 9H71a9 9 0 0 1-9-9V50z"/><rect class="a-line" x="74" y="52" width="92" height="7" rx="3.5"/><rect class="a-line" x="74" y="64" width="58" height="7" rx="3.5"/>
+<path class="a-out" d="M268 90H140a9 9 0 0 0-9 9v22a9 9 0 0 0 9 9h109a9 9 0 0 0 9-9v-21z"/><rect class="a-oline" x="143" y="102" width="98" height="7" rx="3.5"/><rect class="a-oline" x="143" y="114" width="64" height="7" rx="3.5"/>
+<path class="a-in" d="M52 140h100a9 9 0 0 1 9 9v22a9 9 0 0 1-9 9H71a9 9 0 0 1-9-9v-21z"/><rect class="a-line" x="74" y="152" width="66" height="7" rx="3.5"/><rect class="a-line" x="74" y="164" width="40" height="7" rx="3.5"/>
+<circle class="a-ring" cx="244" cy="178" r="38"/><circle class="a-acc" cx="244" cy="178" r="32"/><path class="a-ws" d="M234 174v-6a10 10 0 0 1 20 0v6"/><rect class="a-w" x="229" y="173" width="30" height="22" rx="4"/><circle class="a-acc" cx="244" cy="183" r="3.2"/></svg>`;
+
+/* ---------- state ---------- */
+let S = blank(), K = null, V = null;
+let remember = false, hadSaved = false, pendingVault = null, heldFiles = null, onCancel = null;
+const NEW = new Map(), URLS = new Map();
+const F = { dirty: false, stale: false };
+const UI = { chat: null, start: 0, end: 0, q: '', filter: 'all', showHidden: false, sel: -1, find: null, info: false };
+let ORDER = null;
+function blank() { return { v: VER, settings: { me: DEFAULT_ME.slice(), lock: 5, blur: true }, chats: [], media: {} }; }
+
+/* ---------- names, colours, dates ---------- */
+const nn = s => String(s ?? '').replace(INVIS, '').replace(/^~\s*/, '').replace(/\s*\(you\)\s*$/i, '').trim().toLowerCase();
+const isMe = n => !!n && S.settings.me.some(m => nn(m) && nn(m) === nn(n));
+const normText = s => String(s ?? '').replace(INVIS, '').replace(/[*_~`]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
+function hash(s) { let h = 0; for (const ch of nn(s)) h = (h * 31 + ch.codePointAt(0)) | 0; return Math.abs(h); }
+const col = s => PAL[hash(s) % PAL.length];
+const sname = (c, m) => m.s >= 0 ? c.senders[m.s] : '';
+const others = c => c.senders.filter(n => !isMe(n));
+const isGroup = c => others(c).length > 1;
+function initials(t) { const w = String(t).replace(/[^\p{L}\p{N} ]/gu, ' ').trim().split(/\s+/).filter(Boolean); if (!w.length) return '#'; return ([...w[0]][0] + (w.length > 1 ? [...w[1]][0] : '')).toUpperCase(); }
+const D = t => new Date(t * 1000);
+const ymd = t => { const d = D(t); return d.getUTCFullYear() * 10000 + (d.getUTCMonth() + 1) * 100 + d.getUTCDate(); };
+const lymd = d => d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+function hm(t) { const d = D(t); let h = d.getUTCHours(); const ap = h < 12 ? 'am' : 'pm'; h = h % 12 || 12; return h + ':' + String(d.getUTCMinutes()).padStart(2, '0') + ' ' + ap; }
+const longDate = t => { const d = D(t); return d.getUTCDate() + ' ' + MON[d.getUTCMonth()] + ' ' + d.getUTCFullYear(); };
+const shortDate = t => { const d = D(t); return d.getUTCDate() + ' ' + MON[d.getUTCMonth()].slice(0, 3) + ' ' + d.getUTCFullYear(); };
+function rel(t) { const k = ymd(t), now = new Date(), y = new Date(now); y.setDate(now.getDate() - 1); if (k === lymd(now)) return 'Today'; if (k === lymd(y)) return 'Yesterday'; return null; }
+const dayLabel = t => rel(t) || longDate(t);
+function listDate(t) { const r = rel(t); if (r === 'Today') return hm(t); if (r) return r; const d = D(t); return d.getUTCDate() + ' ' + MON[d.getUTCMonth()].slice(0, 3) + (d.getUTCFullYear() === new Date().getFullYear() ? '' : ' ' + d.getUTCFullYear()); }
+const isoDay = t => { const d = D(t); return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0'); };
+const localISO = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const size = z => z > 1048576 ? (z / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(z / 1024)) + ' KB';
+
+/* ---------- zip (read + write, no libraries) ---------- */
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(u8) { let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = CRC[(c ^ u8[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+async function zipOpen(blob) {
+  const n = blob.size, tl = Math.min(n, 65557);
+  const tail = new DataView(await blob.slice(n - tl).arrayBuffer());
+  let e = -1; for (let i = tl - 22; i >= 0; i--) if (tail.getUint32(i, true) === 0x06054b50) { e = i; break; }
+  if (e < 0) throw new Error('not a zip file');
+  let count = tail.getUint16(e + 10, true), cdSize = tail.getUint32(e + 12, true), cdOff = tail.getUint32(e + 16, true);
+  if ((cdOff === 0xFFFFFFFF || count === 0xFFFF) && e >= 20 && tail.getUint32(e - 20, true) === 0x07064b50) {
+    const o = Number(tail.getBigUint64(e - 12, true)); const z = new DataView(await blob.slice(o, o + 56).arrayBuffer());
+    count = Number(z.getBigUint64(32, true)); cdSize = Number(z.getBigUint64(40, true)); cdOff = Number(z.getBigUint64(48, true));
+  }
+  const cd = new DataView(await blob.slice(cdOff, cdOff + cdSize).arrayBuffer()); const entries = []; let p = 0;
+  for (let i = 0; i < count && p + 46 <= cd.byteLength; i++) {
+    if (cd.getUint32(p, true) !== 0x02014b50) break;
+    const flags = cd.getUint16(p + 8, true), method = cd.getUint16(p + 10, true), crc = cd.getUint32(p + 16, true);
+    let csize = cd.getUint32(p + 20, true), usize = cd.getUint32(p + 24, true), off = cd.getUint32(p + 42, true);
+    const nl = cd.getUint16(p + 28, true), xl = cd.getUint16(p + 30, true), cl = cd.getUint16(p + 32, true);
+    const name = td.decode(new Uint8Array(cd.buffer, cd.byteOffset + p + 46, nl));
+    if (csize === 0xFFFFFFFF || usize === 0xFFFFFFFF || off === 0xFFFFFFFF) {
+      for (let q = p + 46 + nl, end = q + xl; q + 4 <= end;) { const id = cd.getUint16(q, true), len = cd.getUint16(q + 2, true);
+        if (id === 1) { let r = q + 4; if (usize === 0xFFFFFFFF) { usize = Number(cd.getBigUint64(r, true)); r += 8; } if (csize === 0xFFFFFFFF) { csize = Number(cd.getBigUint64(r, true)); r += 8; } if (off === 0xFFFFFFFF) off = Number(cd.getBigUint64(r, true)); }
+        q += 4 + len; }
+    }
+    entries.push({ name, method, crc, csize, usize, off, flags }); p += 46 + nl + xl + cl;
+  }
+  return { blob, entries };
+}
+async function dataStart(z, e) { const h = new DataView(await z.blob.slice(e.off, e.off + 30).arrayBuffer()); if (h.getUint32(0, true) !== 0x04034b50) throw new Error('damaged zip'); return e.off + 30 + h.getUint16(26, true) + h.getUint16(28, true); }
+async function zipBlob(z, e, type = '') {
+  if (e.flags & 1) throw new Error('the zip is password-protected');
+  const s = await dataStart(z, e), raw = z.blob.slice(s, s + e.csize);
+  if (e.method === 0) return raw.slice(0, raw.size, type);
+  if (e.method === 8) { const b = await new Response(raw.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob(); return b.slice(0, b.size, type); }
+  throw new Error('unsupported zip compression');
+}
+const zipBytes = async (z, e) => new Uint8Array(await (await zipBlob(z, e)).arrayBuffer());
+function zipBuild(files) {
+  if (files.length > 65535) throw new Error('too many files for one vault');
+  const parts = [], cd = []; let off = 0;
+  for (const f of files) {
+    const nb = te.encode(f.name), lh = new DataView(new ArrayBuffer(30)), ch = new DataView(new ArrayBuffer(46));
+    lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(12, 0x21, true);
+    lh.setUint32(14, f.crc, true); lh.setUint32(18, f.size, true); lh.setUint32(22, f.size, true); lh.setUint16(26, nb.length, true);
+    ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true); ch.setUint16(14, 0x21, true);
+    ch.setUint32(16, f.crc, true); ch.setUint32(20, f.size, true); ch.setUint32(24, f.size, true); ch.setUint16(28, nb.length, true); ch.setUint32(42, off, true);
+    parts.push(lh.buffer, nb, f.data); cd.push(ch.buffer, nb);
+    off += 30 + nb.length + f.size;
+    if (off > 0xFFFFFFF0) throw new Error('the vault would be over 4 GB');
+  }
+  let cs = 0; for (const p of cd) cs += p.byteLength;
+  const e = new DataView(new ArrayBuffer(22)); e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, cs, true); e.setUint32(16, off, true);
+  return new Blob([...parts, ...cd, e.buffer], { type: 'application/zip' });
+}
+
+/* ---------- encryption ---------- */
+const b64 = u8 => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const pipe = (u8, ts) => new Response(new Blob([u8]).stream().pipeThrough(ts)).arrayBuffer().then(b => new Uint8Array(b));
+const gz = u8 => pipe(u8, new CompressionStream('gzip')), gunz = u8 => pipe(u8, new DecompressionStream('gzip'));
+const cleanPass = p => String(p).normalize('NFC').trim().replace(/\s+/g, ' ');
+async function deriveKey(pass, salt, iter) {
+  const base = await crypto.subtle.importKey('raw', te.encode(cleanPass(pass)), 'PBKDF2', false, ['deriveBits']);
+  const bits = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: iter }, base, 256));
+  const key = await crypto.subtle.importKey('raw', bits, 'AES-GCM', false, ['encrypt', 'decrypt']);
+  const check = new Uint8Array(await crypto.subtle.digest('SHA-256', bits)); bits.fill(0);
+  return { key, check, salt, iter };
+}
+async function enc(key, data) { const iv = crypto.getRandomValues(new Uint8Array(12)); const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, data)); const o = new Uint8Array(12 + ct.length); o.set(iv); o.set(ct, 12); return o; }
+const dec = async (key, u8) => new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: u8.subarray(0, 12) }, key, u8.subarray(12)));
+const same = (a, b) => { if (a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a[i] ^ b[i]; return d === 0; };
+const verifyPass = async p => same((await deriveKey(p, K.salt, K.iter)).check, K.check);
+
+/* ---------- browser storage (encrypted vault only) ---------- */
+let dbP = null;
+const idb = () => dbP || (dbP = new Promise((res, rej) => { const r = indexedDB.open('chat-vault', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }));
+async function idbGet(k) { try { const db = await idb(); return await new Promise((res, rej) => { const q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); } catch { return null; } }
+async function idbPut(k, v) { try { const db = await idb(); await new Promise((res, rej) => { const t = db.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = res; t.onerror = () => rej(t.error); t.onabort = () => rej(t.error); }); return true; } catch { return false; } }
+async function idbDel(k) { try { const db = await idb(); await new Promise(res => { const t = db.transaction('kv', 'readwrite'); t.objectStore('kv').delete(k); t.oncomplete = res; t.onerror = res; }); } catch {} }
+
+/* ---------- vault file ---------- */
+const ser = () => JSON.stringify({ v: VER, saved: new Date().toISOString(), settings: S.settings, chats: S.chats, media: S.media }, (k, v) => k[0] === '_' ? undefined : v);
+async function buildVault(k, old) {
+  const files = [], push = (name, u8) => files.push({ name, data: u8, crc: crc32(u8), size: u8.length });
+  push('chat-vault.json', te.encode(JSON.stringify({ app: APP, v: VER, note: 'Encrypted chat vault. Open it in Chat Vault with your passphrase.', kdf: { name: 'PBKDF2-SHA256', iter: k.iter, salt: b64(k.salt) } })));
+  push('data.bin', await enc(k.key, await gz(te.encode(ser()))));
+  const done = [];
+  for (const id of Object.keys(S.media)) {
+    if (NEW.has(id)) { push('m/' + id, await enc(k.key, new Uint8Array(await NEW.get(id).arrayBuffer()))); done.push(id); continue; }
+    const e = V && V.map.get('m/' + id); if (!e) continue;
+    if (old) push('m/' + id, await enc(k.key, await dec(old.key, await zipBytes(V.zip, e))));
+    else { const s = await dataStart(V.zip, e); files.push({ name: e.name, data: V.zip.blob.slice(s, s + e.csize), crc: e.crc, size: e.csize }); }
+  }
+  return { blob: zipBuild(files), done };
+}
+async function readVault(blob) {
+  const z = await zipOpen(blob), map = new Map(z.entries.map(e => [e.name, e])), he = map.get('chat-vault.json');
+  if (!he || !map.get('data.bin')) throw new Error('This zip is not a Chat Vault file.');
+  const h = JSON.parse(td.decode(await zipBytes(z, he))); if (h.app !== APP) throw new Error('This zip is not a Chat Vault file.');
+  return { z, map, h };
+}
+async function unlock(blob, pass) {
+  const { z, map, h } = await readVault(blob);
+  const k = await deriveKey(pass, unb64(h.kdf.salt), h.kdf.iter || ITER);
+  let raw; try { raw = await dec(k.key, await zipBytes(z, map.get('data.bin'))); } catch { throw new Error('That passphrase is not right. Try again.'); }
+  const st = JSON.parse(td.decode(await gunz(raw)));
+  S = { ...blank(), ...st, settings: { ...blank().settings, ...(st.settings || {}) } };
+  K = k; V = { zip: z, map }; F.dirty = false; F.stale = false;
+  enterApp();
+}
+let saveP = null, saveT = 0;
+function markDirty() { F.dirty = true; clearTimeout(saveT); if (K) saveT = setTimeout(() => persist().catch(e => toast('Could not save: ' + e.message)), 1200); banner(); }
+async function persist(rekey) {
+  while (saveP) await saveP.catch(() => {});
+  saveP = (async () => {
+    F.dirty = false;
+    const k = rekey || K, { blob, done } = await buildVault(k, rekey ? K : null), z = await zipOpen(blob);
+    V = { zip: z, map: new Map(z.entries.map(e => [e.name, e])) }; K = k;
+    for (const id of done) NEW.delete(id);
+    F.stale = true;
+    if (remember && !(await idbPut('vault', blob))) { remember = false; toast('This browser would not keep the vault. Download the file instead.'); }
+  })();
+  try { await saveP; } catch (e) { F.dirty = true; throw e; } finally { saveP = null; banner(); }
+}
+async function download() {
+  if (!K) return createVault();
+  try { if (F.dirty) await persist(); } catch (e) { return toast('Could not save: ' + e.message); }
+  const name = `chat-vault-${localISO()}.zip`, blob = V.zip.blob;
+  const u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 15000);
+  F.stale = false; banner(); toast('Vault file saved: ' + name);
+}
+
+/* ---------- parsing exports ---------- */
+const KIND = { image: 'Photo', video: 'Video', audio: 'Audio', sticker: 'Sticker', gif: 'GIF', doc: 'Document', contact: 'Contact card', media: 'Media' };
+const EXTK = { jpg: 'image', jpeg: 'image', png: 'image', webp: 'image', heic: 'image', gif: 'gif', mp4: 'video', '3gp': 'video', mov: 'video', mkv: 'video', webm: 'video', opus: 'audio', ogg: 'audio', m4a: 'audio', mp3: 'audio', aac: 'audio', amr: 'audio', wav: 'audio', vcf: 'contact' };
+const MIME = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif', heic: 'image/heic', mp4: 'video/mp4', '3gp': 'video/3gpp', mov: 'video/quicktime', webm: 'video/webm', mkv: 'video/x-matroska', opus: 'audio/ogg', ogg: 'audio/ogg', m4a: 'audio/mp4', mp3: 'audio/mpeg', aac: 'audio/aac', amr: 'audio/amr', wav: 'audio/wav', pdf: 'application/pdf', vcf: 'text/vcard', txt: 'text/plain' };
+const MEDIA_RX = /\.(jpe?g|png|webp|gif|heic|mp4|3gp|mov|mkv|webm|opus|ogg|m4a|mp3|aac|amr|wav|pdf|docx?|xlsx?|pptx?|csv|vcf|apk|rar|7z)$/i;
+const ext = n => (String(n).split('.').pop() || '').toLowerCase();
+const kindOf = n => /^stk-/i.test(n) && ext(n) === 'webp' ? 'sticker' : (EXTK[ext(n)] || 'doc');
+const mimeOf = n => MIME[ext(n)] || 'application/octet-stream';
+function kindWord(w) { w = w.toLowerCase(); if (/image|photo/.test(w)) return 'image'; if (/video/.test(w)) return 'video'; if (/audio|voice/.test(w)) return 'audio'; if (/sticker/.test(w)) return 'sticker'; if (/gif/.test(w)) return 'gif'; if (/contact/.test(w)) return 'contact'; if (/doc|file/.test(w)) return 'doc'; return 'media'; }
+function mediaOf(x) {
+  const t = x.trim(); let r;
+  if ((r = /^<?(image|photo|video|audio|voice message|voice note|sticker|gif|document|contact card|video note)\s+omitted>?$/i.exec(t))) return { k: kindWord(r[1]) };
+  if (/^<media omitted>$/i.test(t)) return { k: 'media' };
+  if ((r = /^<attached:\s*([^>]+?)\s*>\s*([\s\S]*)$/i.exec(t))) return { k: kindOf(r[1]), n: r[1], c: r[2] };
+  if ((r = /^([^\n<>]+?\.[A-Za-z0-9]{2,5})\s+\(file attached\)\s*([\s\S]*)$/i.exec(t))) return { k: kindOf(r[1]), n: r[1].trim(), c: r[2] };
+  if ((r = /^([^\n]+?)\s*(?:•[^\n]*)?\s+document omitted$/i.exec(t))) return { k: 'doc', n: r[1].trim() };
+  if ((r = /^\[(photo|image|video|audio|voice message|voice note|sticker|gif|document|file|contact)\](?:\s+([\s\S]*))?$/i.exec(t))) return { k: kindWord(r[1]), c: r[2] || '' };
+  return null;
+}
+const REPLY_RX = /^(?:[↪↳]\s*)?(?:replying to|in reply to|reply to|replied to)\s+(.+?):\s*(.*)$/i;
+function decorate(m) {
+  let x = String(m.x ?? '').replace(INVIS, '').replace(/\s+$/, '');
+  if (m.s < 0) { m.x = x.trim(); return; }
+  if (/\s*<this message was edited>$/i.test(x)) { x = x.replace(/\s*<this message was edited>$/i, ''); m.f = (m.f | 0) | 2; }
+  const L = x.split('\n'); let k = 0, qa = '', qx = [];
+  const rp = REPLY_RX.exec(L[0] || '');
+  if (rp) { qa = rp[1]; qx.push(rp[2]); k = 1; while (k < L.length && /^>/.test(L[k])) qx.push(L[k++].replace(/^>\s?/, '')); }
+  else if (/^>/.test(L[0] || '')) {
+    while (k < L.length && /^>/.test(L[k])) qx.push(L[k++].replace(/^>\s?/, ''));
+    const am = /^\*{0,2}([^*:\n]{1,80}?):\*{0,2}\s+([\s\S]*)$/.exec(qx[0]); if (am) { qa = am[1]; qx[0] = am[2]; }
+  }
+  if (qx.length && k < L.length && L.slice(k).join('').trim()) { m.q = { a: qa.replace(/\*\*/g, '').trim(), x: qx.join('\n').trim() }; x = L.slice(k).join('\n').replace(/^\s+/, ''); }
+  if (/^(?:this message was deleted|you deleted this message)\.?$/i.test(x.trim())) { m.f = (m.f | 0) | 1; x = ''; }
+  else { const md = mediaOf(x); if (md) { m.f = (m.f | 0) | 8; m.k = md.k; if (md.n) m.n = md.n; x = (md.c || '').trim(); } }
+  m.x = x;
+}
+const TS = /^\[?(\d{1,4})[\/.\-](\d{1,2})[\/.\-](\d{2,4}),?\s+(\d{1,2})[:.](\d{2})(?:[:.](\d{2}))?(?:\s*([AaPp])\.?\s?[Mm]\.?)?(?:\]\s?|\s[-–—]\s)([\s\S]*)$/;
+function to24(h, ap) { if (!ap) return h; const pm = /p/i.test(ap); return h === 12 ? (pm ? 12 : 0) : (pm ? h + 12 : h); }
+function toT(p, o) { const a = +p[1], b = +p[2], c = +p[3]; let y, mo, d; if (o === 'YMD') { y = a; mo = b; d = c; } else if (o === 'DMY') { d = a; mo = b; y = c; } else { mo = a; d = b; y = c; } if (y < 100) y += 2000; return Math.floor(Date.UTC(y, mo - 1, d, to24(+p[4], p[7]), +p[5], +(p[6] || 0)) / 1000); }
+function dateOrder(ps, mp) {
+  if (ps[0][1].length === 4) return 'YMD';
+  let a12 = false, b12 = false; for (const p of ps) { if (+p[1] > 12) a12 = true; if (+p[2] > 12) b12 = true; }
+  if (a12 !== b12) return (ORDER = a12 ? 'DMY' : 'MDY');
+  if (mp && mp.days.size) { let dm = 0, md = 0; for (const p of ps) { const y = (+p[3] < 100 ? 2000 : 0) + +p[3]; if (mp.days.has(y * 10000 + +p[2] * 100 + +p[1])) dm++; if (mp.days.has(y * 10000 + +p[1] * 100 + +p[2])) md++; } if (dm !== md) return (ORDER = dm > md ? 'DMY' : 'MDY'); }
+  return ORDER || 'MDY';
+}
+function fromRaw(items, pre) {
+  const counts = new Map(); for (const it of items) if (it.who) counts.set(it.who, (counts.get(it.who) || 0) + 1);
+  for (const it of items) if (it.who && counts.get(it.who) === 1 && it.who.length > 30 && !isMe(it.who)) { it.text = it.who + ': ' + it.text; it.who = null; }
+  const senders = [], idx = new Map(), msgs = [];
+  const sid = w => { const k = nn(w); if (!idx.has(k)) { idx.set(k, senders.length); senders.push(w.replace(INVIS, '').trim()); } return idx.get(k); };
+  if (pre && pre.length && items.length) msgs.push({ t: items[0].t, s: -1, x: pre.join('\n') });
+  for (const it of items) { const m = { t: it.t, s: it.who == null ? -1 : sid(it.who), x: it.text }; decorate(m); if (m.s < 0 && !m.x) continue; msgs.push(m); }
+  return { senders, msgs };
+}
+function parseTxt(text, mp) {
+  const raw = [], pre = [];
+  for (const line of text.replace(/\r\n?/g, '\n').split('\n')) {
+    const L = line.replace(INVIS, ''), m = TS.exec(L);
+    if (m) raw.push({ p: m, b: [m[8]] }); else if (raw.length) raw[raw.length - 1].b.push(L); else if (L.trim()) pre.push(L.trim());
+  }
+  if (!raw.length) return null;
+  const o = dateOrder(raw.map(r => r.p), mp);
+  return fromRaw(raw.map(r => { const body = r.b.join('\n').replace(/\s+$/, ''), sm = /^([^:\n]{1,80}?):(?:\s|$)([\s\S]*)$/.exec(body); return { t: toT(r.p, o), who: sm ? sm[1].trim() : null, text: sm ? sm[2] : body }; }), pre);
+}
+const mon = s => ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'].indexOf(String(s).slice(0, 3).toLowerCase()) + 1;
+function parseMd(text) {
+  let title = null, y = 0, mo = 0, d = 0, cur = null, blank = 0; const msgs = [], days = new Set();
+  for (const line of text.replace(/\r\n?/g, '\n').split('\n')) {
+    const L = line.replace(INVIS, ''); let r;
+    if (!title && !y && (r = /^#\s+(.+?)\s*$/.exec(L))) { title = r[1].replace(/^(?:whatsapp\s+chat\s+export|whatsapp\s+chat\s+with|chat\s+export)\s*[:\-–]?\s*/i, '').trim() || null; continue; }
+    if ((r = /^##\s+(\d{1,2})\s+([A-Za-z]{3,})\.?,?\s+(\d{4})\s*$/.exec(L)) || (r = /^##\s+([A-Za-z]{3,})\.?\s+(\d{1,2}),?\s+(\d{4})\s*$/.exec(L))) {
+      let dd = +r[1], mm = mon(r[2]); if (isNaN(dd)) { dd = +r[2]; mm = mon(r[1]); }
+      if (mm) { d = dd; mo = mm; y = +r[3]; days.add(y * 10000 + mo * 100 + d); } cur = null; continue;
+    }
+    if (/^-{3,}\s*$/.test(L)) { cur = null; continue; }
+    if (y && (r = /^\[(\d{1,2})[:.](\d{2})(?:[:.](\d{2}))?(?:\s*([AaPp])\.?\s?[Mm]\.?)?\]\s*([\s\S]*)$/.exec(L))) {
+      const sm = /^\*\*(.+?):\*\*\s?([\s\S]*)$/.exec(r[5]);
+      cur = { t: Math.floor(Date.UTC(y, mo - 1, d, to24(+r[1], r[4]), +r[2], +(r[3] || 0)) / 1000), who: sm ? sm[1].trim() : null, x: sm ? sm[2] : r[5].replace(/^_(.*)_$/, '$1') };
+      msgs.push(cur); blank = 0; continue;
+    }
+    if (cur) { if (!L.trim()) { blank++; continue; } cur.x += (cur.x ? (blank ? '\n\n' : '\n') : '') + L; blank = 0; }
+  }
+  return { title, days, msgs };
+}
+function attachMdQuotes(P, mp) {
+  const qs = [];
+  for (const r of mp.msgs) { if (!/^>|^(?:[↪↳]\s*)?(?:replying to|in reply to|reply to|replied to)\s/im.test(r.x)) continue; const o = { s: 0, x: r.x }; decorate(o); if (o.q) qs.push({ t: r.t, who: r.who, o }); }
+  if (!qs.length) return;
+  const idx = new Map();
+  P.msgs.forEach((m, i) => { if (m.s < 0) return; const k = Math.floor(m.t / 60) + '|' + nn(P.senders[m.s]); (idx.get(k) || idx.set(k, []).get(k)).push(i); });
+  for (const z of qs) {
+    const c = idx.get(Math.floor(z.t / 60) + '|' + nn(z.who || '')); if (!c) continue;
+    const want = normText(z.o.x).slice(0, 40);
+    let bi = c.find(i => !P.msgs[i].q && want && normText(P.msgs[i].x).includes(want)); if (bi == null) bi = c.find(i => !P.msgs[i].q); if (bi == null) continue;
+    const m = P.msgs[bi]; m.q = z.o.q;
+    if (normText(m.x).startsWith(normText(z.o.q.x)) && m.x.length > z.o.q.x.length) m.x = m.x.slice(z.o.q.x.length).replace(/^\s+/, '');
+  }
+}
+function buildChat(txt, md, title) {
+  const mp = md ? parseMd(md) : null;
+  let P = txt ? parseTxt(txt, mp) : null;
+  if (!P && mp && mp.msgs.length) P = fromRaw(mp.msgs.map(m => ({ t: m.t, who: m.who, text: m.x })), []);
+  if (!P || !P.msgs.length) return null;
+  if (mp && txt) attachMdQuotes(P, mp);
+  return { id: rid(), title: (mp && mp.title) || title || 'Untitled chat', senders: P.senders, msgs: P.msgs };
+}
+const cleanTitle = s => String(s).replace(/^whatsapp\s+chat\s*(?:with|-)\s*/i, '').replace(/\.(zip|txt|md)$/i, '').trim();
+
+/* ---------- import ---------- */
+async function collectDrop(dt) {
+  const ents = [...(dt.items || [])].map(i => i.webkitGetAsEntry && i.webkitGetAsEntry()).filter(Boolean), flat = [...dt.files];
+  if (!ents.length) return flat.map(f => ({ file: f, path: f.name }));
+  const out = [];
+  async function walk(en, path) {
+    if (en.isFile) { const f = await new Promise((res, rej) => en.file(res, rej)); out.push({ file: f, path: path + f.name }); }
+    else if (en.isDirectory) { const rd = en.createReader(); let b; do { b = await new Promise((res, rej) => rd.readEntries(res, rej)); for (const e of b) await walk(e, path + en.name + '/'); } while (b.length); }
+  }
+  for (const en of ents) await walk(en, '');
+  return out;
+}
+async function gather(list, rep) {
+  const groups = new Map(), vaults = [];
+  const G = dir => groups.get(dir) || groups.set(dir, { dir, txt: [], md: [], media: [] }).get(dir);
+  const add = (dir, vf) => { const n = vf.name.toLowerCase(); if (n.endsWith('.txt')) G(dir).txt.push(vf); else if (n.endsWith('.md')) G(dir).md.push(vf); else if (MEDIA_RX.test(n)) G(dir).media.push(vf); };
+  async function addZip(blob, label, depth) {
+    let z; try { z = await zipOpen(blob); } catch { rep.skip.push([label + '.zip', 'not a readable zip file']); return; }
+    if (z.entries.some(e => e.name === 'chat-vault.json')) { vaults.push({ blob, label }); return; }
+    for (const e of z.entries) {
+      if (e.name.endsWith('/') || /(^|\/)(__MACOSX|\.DS_Store)/.test(e.name)) continue;
+      const parts = e.name.split('/'), name = parts.pop(), dir = (label + '/' + parts.join('/')).replace(/\/+$/, '');
+      if (/\.zip$/i.test(name) && depth < 3) { try { await addZip(await zipBlob(z, e), label + '/' + name.replace(/\.zip$/i, ''), depth + 1); } catch (err) { rep.skip.push([name, err.message]); } continue; }
+      add(dir, { name, text: async () => td.decode(await zipBytes(z, e)), blob: () => zipBlob(z, e) });
+    }
+  }
+  let i = 0;
+  for (const x of list) {
+    const f = x.file, n = f.name.toLowerCase();
+    if (n.endsWith('.zip')) await addZip(f, f.name.replace(/\.zip$/i, ''), 0);
+    else if (/\.(txt|md)$/.test(n) || MEDIA_RX.test(n)) { const parts = x.path.split('/'); parts.pop(); add('~/' + parts.join('/'), { name: f.name, text: () => f.text(), blob: async () => f }); }
+    else rep.skip.push([f.name, 'not a chat export']);
+    if (++i % 4 === 0) { progress('Reading files…', i / list.length); await sleep(0); }
+  }
+  return { groups, vaults };
+}
+async function addMedia(vf, cid) { try { const b = await vf.blob(), t = mimeOf(vf.name), id = rid(); NEW.set(id, b.slice(0, b.size, t)); S.media[id] = { n: vf.name, t, z: b.size, c: cid }; return id; } catch { return null; } }
+async function buildGroup(g, rep) {
+  const last = g.dir.split('/').filter(Boolean).pop() || '', fallback = last === '~' ? '' : cleanTitle(last);
+  const stem = n => n.replace(/\.(txt|md)$/i, '').toLowerCase();
+  const txts = [], mds = [];
+  for (const t of g.txt) { try { txts.push({ vf: t, text: await t.text() }); } catch (e) { rep.skip.push([t.name, e.message]); } }
+  for (const m of g.md) { try { mds.push({ vf: m, text: await m.text() }); } catch (e) { rep.skip.push([m.name, e.message]); } }
+  const pairs = [];
+  if (txts.length <= 1 && mds.length <= 1) pairs.push({ t: txts[0], m: mds[0] });
+  else { const mb = new Map(mds.map(m => [stem(m.vf.name), m])); for (const t of txts) { pairs.push({ t, m: mb.get(stem(t.vf.name)) }); mb.delete(stem(t.vf.name)); } for (const m of mb.values()) pairs.push({ m }); }
+  const media = new Map(g.media.map(v => [v.name.toLowerCase(), v])), built = [];
+  for (const p of pairs) {
+    if (!p.t && !p.m) continue;
+    const name = (p.t || p.m).vf.name, many = pairs.length > 1;
+    const chat = buildChat(p.t && p.t.text, p.m && p.m.text, many ? cleanTitle(stem(name)) : (fallback || cleanTitle(stem(name))));
+    if (!chat) { if (p.t && many) media.set(p.t.vf.name.toLowerCase(), p.t.vf); else rep.skip.push([name, 'no chat messages found in it']); continue; }
+    built.push(chat);
+  }
+  const used = new Set();
+  for (const chat of built) {
+    const ids = new Map();
+    for (const m of chat.msgs) {
+      if (!m.n) continue; const key = m.n.toLowerCase(), v = media.get(key); if (!v) continue;
+      if (!ids.has(key)) { const id = await addMedia(v, chat.id); if (!id) continue; ids.set(key, id); rep.media++; }
+      m.m = ids.get(key); used.add(key);
+    }
+  }
+  if (built.length === 1) { const extra = []; for (const [k, v] of media) if (!used.has(k)) { const id = await addMedia(v, built[0].id); if (id) { extra.push(id); rep.media++; } } if (extra.length) built[0].files = extra; }
+  for (const chat of built) integrate(chat, rep);
+}
+function overlap(a, b) { const A = new Set(a.senders.map(nn)), B = b.senders.map(nn); if (!B.length || !A.size) return true; return B.filter(x => A.has(x)).length >= Math.ceil(Math.min(A.size, B.length) / 2); }
+function integrate(chat, rep) {
+  const hit = S.chats.find(c => nn(c.title) === nn(chat.title) && overlap(c, chat));
+  if (hit) { rep.merged++; rep.added += mergeMsgs(hit, chat, m => chat.senders[m.s]); return; }
+  if (S.chats.some(c => nn(c.title) === nn(chat.title))) chat.title += ' (2)';
+  S.chats.push(chat); rep.chats++; rep.msgs += chat.msgs.length;
+}
+function mergeMsgs(dst, src, nameOf) {
+  const key = (t, n, m) => Math.floor(t / 60) + '|' + nn(n) + '|' + (m.f & 1 ? '#del' : m.f & 8 ? '#media' : normText(m.x));
+  const have = new Map(); for (const m of dst.msgs) { const k = key(m.t, sname(dst, m), m); (have.get(k) || have.set(k, []).get(k)).push(m); }
+  const idx = new Map(dst.senders.map((n, i) => [nn(n), i]));
+  const sid = n => { const k = nn(n); if (!idx.has(k)) { idx.set(k, dst.senders.length); dst.senders.push(n); } return idx.get(k); };
+  const add = [], E2E = /end-to-end encrypted/i, hasE2E = dst.msgs.some(m => m.s < 0 && E2E.test(m.x));
+  for (const m of src.msgs) {
+    if (m.s < 0 && hasE2E && E2E.test(m.x)) continue;
+    const n = m.s < 0 ? '' : nameOf(m), h = have.get(key(m.t, n, m));
+    if (h && h.length) { const ex = h.pop(); if (m.m && !ex.m) { ex.m = m.m; ex.n = m.n; ex.k = m.k; } if (m.q && !ex.q) ex.q = m.q; if (m.f & 4) ex.f = (ex.f | 0) | 4; continue; }
+    const c = { ...m, s: m.s < 0 ? -1 : sid(n) }; delete c._qi; add.push(c);
+  }
+  if (add.length) { dst.msgs = dst.msgs.concat(add).map((m, i) => [m, i]).sort((a, b) => a[0].t - b[0].t || a[1] - b[1]).map(a => a[0]); }
+  for (const m of dst.msgs) delete m._qi; delete dst._lc;
+  for (const id of Object.keys(S.media)) if (S.media[id].c === src.id) S.media[id].c = dst.id;
+  if (src.files) dst.files = (dst.files || []).concat(src.files);
+  return add.length;
+}
+const lastT = c => c.msgs.length ? c.msgs[c.msgs.length - 1].t : 0;
+const sortChats = () => S.chats.sort((a, b) => lastT(b) - lastT(a));
+async function handleFiles(list) {
+  if (!list.length) return;
+  if ($('#main').hidden && pendingVault && !$('#gUnlock').hidden) { heldFiles = list; $('#gSub').textContent = `Unlock your vault first. The ${list.length} file${list.length > 1 ? 's' : ''} you added will go into it.`; $('#gPass').focus(); return; }
+  const rep = { chats: 0, msgs: 0, merged: 0, added: 0, media: 0, skip: [] };
+  progress('Reading files…', 0);
+  let g; try { g = await gather(list, rep); } catch (e) { closeModal(); return toast('Could not read the files: ' + e.message); }
+  if (g.vaults.length) {
+    if (!g.groups.size) {
+      closeModal(); const v = g.vaults[0];
+      if (S.chats.length) { const ok = await ask({ title: 'Open this vault?', body: 'The chats open now will be closed.' + (K ? ' They are saved in their own vault.' : ' They are not saved in a vault yet.'), ok: 'Open vault' }); if (!ok) return; if (K && F.dirty) { try { await persist(); } catch {} } }
+      await wipe(); pendingVault = v.blob; remember = false; showGate('unlock'); $('#gSub').textContent = `Vault file “${v.label}” is ready. Enter its passphrase.`; return;
+    }
+    for (const v of g.vaults) rep.skip.push([v.label + '.zip', 'vault files are opened on their own, not mixed with chat zips']);
+  }
+  const groups = [...g.groups.values()]; let i = 0;
+  for (const gr of groups) { progress('Building chats…', i / groups.length); try { await buildGroup(gr, rep); } catch (e) { rep.skip.push([gr.dir.replace(/^~\/?/, '') || 'files', e.message]); } if (++i % 3 === 0) await sleep(0); }
+  closeModal();
+  if (rep.chats || rep.merged) { sortChats(); if ($('#main').hidden) enterApp(); else { renderList(); if (UI.chat) renderMsgs(); else showEmpty(); } markDirty(); }
+  showReport(rep);
+}
+function showReport(r) {
+  const parts = [];
+  if (r.chats) parts.push(`<li><b>${nf(r.chats)}</b> new chat${r.chats > 1 ? 's' : ''} · ${nf(r.msgs)} messages</li>`);
+  if (r.merged) parts.push(`<li><b>${nf(r.merged)}</b> already here · ${nf(r.added)} new messages added, duplicates skipped</li>`);
+  if (r.media) parts.push(`<li><b>${nf(r.media)}</b> photos, videos or files attached</li>`);
+  const sk = r.skip.length ? `<h3>Skipped ${r.skip.length}</h3><ul class="rep">${r.skip.slice(0, 30).map(([n, w]) => `<li>${esc(n)}: ${esc(w)}</li>`).join('')}${r.skip.length > 30 ? `<li>and ${r.skip.length - 30} more</li>` : ''}</ul>` : '';
+  const ok = r.chats || r.merged, next = ok && !K;
+  const d = modal(`<h2>${ok ? 'Import finished' : 'Nothing was imported'}</h2>${parts.length ? `<ul class="rep">${parts.join('')}</ul>` : ''}${sk}${next ? '<p>Next, lock them in an encrypted vault so you never have to import them again.</p>' : ''}<div class="acts">${next ? '<button class="btn" data-x>Later</button><button class="btn pri" data-act="m-create">Create vault</button>' : '<button class="btn pri" data-x>OK</button>'}</div>`);
+  d.querySelectorAll('[data-x]').forEach(b => b.onclick = closeModal);
+}
+
+/* ---------- media ---------- */
+async function mediaURL(id) {
+  if (URLS.has(id)) return URLS.get(id);
+  const meta = S.media[id]; if (!meta) return null; let blob;
+  if (NEW.has(id)) blob = NEW.get(id);
+  else { const e = V && V.map.get('m/' + id); if (!e || !K) return null; blob = new Blob([await dec(K.key, await zipBytes(V.zip, e))], { type: meta.t }); }
+  const u = URL.createObjectURL(blob); URLS.set(id, u); return u;
+}
+function hydrate(root) { for (const el of root.querySelectorAll('[data-src]')) { const id = el.dataset.src; el.removeAttribute('data-src'); mediaURL(id).then(u => { if (u) el.src = u; }).catch(() => {}); } }
+const kIcon = k => ({ image: 'image', sticker: 'image', gif: 'video', video: 'video', audio: 'mic' })[k] || 'file';
+function mediaHTML(m) {
+  const meta = m.m && S.media[m.m], label = KIND[m.k] || 'Media';
+  if (meta) {
+    const t = meta.t;
+    if (/^image\//.test(t) && t !== 'image/heic') return `<button class="mimg" data-view="${m.m}" aria-label="Open photo"><img alt="" data-src="${m.m}"></button>`;
+    if (/^video\//.test(t)) return `<video class="mvid" controls preload="metadata" data-src="${m.m}"></video>`;
+    if (/^audio\//.test(t)) return `<audio class="maud" controls preload="metadata" data-src="${m.m}"></audio>`;
+    return `<div class="mchip">${ic(kIcon(m.k))}<span><b>${esc(meta.n)}</b><small>${esc(label)} · ${size(meta.z)}</small></span></div>`;
+  }
+  return `<div class="mchip">${ic(kIcon(m.k))}<span><b>${esc(m.n || label)}</b><small>${m.n ? esc(label) + ' · ' : ''}not included in the export</small></span></div>`;
+}
+async function viewMedia(id) { const u = await mediaURL(id); if (!u) return; const d = modal(`<div class="lb"><img alt="" src="${esc(u)}"></div><div class="acts"><span class="muted grow">${esc(S.media[id].n)}</span><button class="btn pri" data-x>Close</button></div>`, { wide: true }); d.querySelector('[data-x]').onclick = closeModal; }
+
+/* ---------- text ---------- */
+function fmt(s) {
+  let h = esc(s);
+  h = h.replace(/```([\s\S]+?)```/g, '<code>$1</code>');
+  h = h.replace(/(^|[\s(])\*(?=\S)([^*\n]*?\S)\*(?=$|[\s).,!?:;&])/gm, '$1<b>$2</b>');
+  h = h.replace(/(^|[\s(])_(?=\S)([^_\n]*?\S)_(?=$|[\s).,!?:;&])/gm, '$1<i>$2</i>');
+  h = h.replace(/(^|[\s(])~(?=\S)([^~\n]*?\S)~(?=$|[\s).,!?:;&])/gm, '$1<s>$2</s>');
+  return h.replace(/\bhttps?:\/\/[^\s<]+[^\s<.,:;!?)\]]/g, u => `<a href="${u}" target="_blank" rel="noopener noreferrer nofollow">${u}</a>`);
+}
+const EMO = /\p{Extended_Pictographic}/gu;
+function jumbo(x) { const t = x.trim(); if (!t || t.length > 40) return false; if (/[\p{L}\p{N}]/u.test(t.replace(/[⃣️‍]/g, ''))) return false; const n = (t.match(EMO) || []).length; return n > 0 && n <= 3; }
+function snip(t, n) { const lc = t.toLowerCase(), i = lc.indexOf(n); if (i < 0) return esc(t.slice(0, 140)); const s = Math.max(0, i - 50); return (s > 0 ? '…' : '') + esc(t.slice(s, i)) + '<mark>' + esc(t.slice(i, i + n.length)) + '</mark>' + esc(t.slice(i + n.length, i + n.length + 90)); }
+function markAll(root, q) {
+  const n = q.toLowerCase(); if (!n) return;
+  for (const el of root.querySelectorAll('.txt,.mchip b')) {
+    const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), nodes = []; while (w.nextNode()) nodes.push(w.currentNode);
+    for (const t of nodes) { const v = t.nodeValue, lc = v.toLowerCase(); let i = lc.indexOf(n); if (i < 0) continue; const fr = document.createDocumentFragment(); let last = 0; while (i >= 0) { fr.append(v.slice(last, i)); const mk = document.createElement('mark'); mk.textContent = v.slice(i, i + n.length); fr.append(mk); last = i + n.length; i = lc.indexOf(n, last); } fr.append(v.slice(last)); t.replaceWith(fr); }
+  }
+}
+const lcOf = c => c._lc || (c._lc = c.msgs.map(m => (m.x || '').toLowerCase() + (m.n ? '\n' + m.n.toLowerCase() : '')));
+function resolveQ(c, i) {
+  const m = c.msgs[i]; if (m._qi !== undefined) return m._qi; m._qi = -1;
+  const q = m.q, want = normText(q.x), w = want.slice(0, 80), qa = q.a ? nn(q.a) : '', qme = q.a && isMe(q.a);
+  const kw = /^(photo|image|video|audio|voice message|sticker|gif|document)$/.test(want) ? kindWord(want) : null;
+  for (let j = i - 1, n = 0; j >= 0 && n < 30000; j--, n++) {
+    const o = c.msgs[j]; if (o.s < 0) continue;
+    if (qa) { const on = c.senders[o.s]; if (!(nn(on) === qa || (qme && isMe(on)))) continue; }
+    if (kw) { if (o.f & 8 && (o.k === kw || o.k === 'media')) { m._qi = j; break; } continue; }
+    const ot = normText(o.x); if (!ot || !w) continue;
+    if (ot === want || ot.startsWith(w) || (w.length >= 12 && ot.includes(w)) || (ot.length >= 12 && want.startsWith(ot))) { m._qi = j; break; }
+  }
+  return m._qi;
+}
+
+/* ---------- chat list ---------- */
+const chatsFor = () => { let a = S.chats.filter(c => !c.h || UI.showHidden); if (UI.filter === 'groups') a = a.filter(isGroup); return a; };
+const avHTML = (c, big) => `<span class="av${big ? ' big' : ''}" style="--c:${col(c.title)}">${isGroup(c) ? ic('group') : esc(initials(c.title))}</span>`;
+function preview(c, m) {
+  if (!m) return ''; const n = sname(c, m), who = m.s < 0 ? '' : isMe(n) ? 'You: ' : isGroup(c) ? n + ': ' : '';
+  const body = m.f & 1 ? 'This message was deleted' : m.f & 8 ? (KIND[m.k] || 'Media') + (m.x ? ' · ' + m.x : '') : m.x;
+  return who + String(body).split('\n')[0].slice(0, 120);
+}
+const itemHTML = c => { const m = c.msgs[c.msgs.length - 1]; return `<button class="item${UI.chat === c ? ' on' : ''}" data-c="${c.id}">${avHTML(c)}<span class="it-main"><span class="it-top"><span class="it-name">${esc(c.title)}</span><span class="it-time">${m ? esc(listDate(m.t)) : ''}</span></span><span class="it-sub">${c.h ? ic('lock', 'sm') : ''}<span class="tx">${esc(preview(c, m))}</span></span></span></button>`; };
+function resHTML(c, i, q) { const m = c.msgs[i], n = sname(c, m), who = m.s < 0 ? '' : isMe(n) ? 'You: ' : isGroup(c) ? n + ': ' : ''; const body = m.x || m.n || KIND[m.k] || ''; return `<button class="item" data-r="${c.id}:${i}">${avHTML(c)}<span class="it-main"><span class="it-top"><span class="it-name">${esc(c.title)}</span><span class="it-time">${esc(shortDate(m.t))}</span></span><span class="it-sub wrap"><span class="tx">${esc(who)}${q ? snip(body, q) : esc(body.slice(0, 160))}</span></span></span></button>`; }
+function renderList() {
+  const L = $('#list'), q = UI.q.trim().toLowerCase();
+  if (UI.filter === 'starred') {
+    const out = []; for (const c of chatsFor()) c.msgs.forEach((m, i) => { if (m.f & 4 && (!q || lcOf(c)[i].includes(q))) out.push([c, i]); });
+    out.sort((a, b) => b[0].msgs[b[1]].t - a[0].msgs[a[1]].t);
+    L.innerHTML = `<div class="sec">Starred messages · ${nf(out.length)}</div>` + (out.length ? out.map(([c, i]) => resHTML(c, i, q)).join('') : '<p class="none">Tap any message, then the star, to keep it here.</p>'); return;
+  }
+  if (q) {
+    const a = chatsFor(), ch = a.filter(c => c.title.toLowerCase().includes(q)), hits = [];
+    for (const c of a) { const lc = lcOf(c); for (let i = 0; i < lc.length; i++) if (lc[i].includes(q)) hits.push([c, i]); }
+    hits.sort((x, y) => y[0].msgs[y[1]].t - x[0].msgs[x[1]].t);
+    let h = ch.length ? '<div class="sec">Chats</div>' + ch.map(itemHTML).join('') : '';
+    h += `<div class="sec">Messages · ${nf(hits.length)}</div>` + (hits.length ? hits.slice(0, 300).map(([c, i]) => resHTML(c, i, q)).join('') : `<p class="none">No messages contain “${esc(UI.q.trim())}”.</p>`);
+    if (hits.length > 300) h += '<p class="none">Showing the latest 300. Add another word to narrow it down.</p>';
+    L.innerHTML = h; return;
+  }
+  const a = chatsFor(), hid = S.chats.filter(c => c.h).length; let h = '';
+  if (hid && !UI.showHidden) h += `<button class="item" data-act="show-hidden"><span class="av soft">${ic('lock')}</span><span class="it-main"><span class="it-top"><span class="it-name">Hidden chats</span></span><span class="it-sub"><span class="tx">${hid} chat${hid > 1 ? 's' : ''} · needs your passphrase</span></span></span></button>`;
+  if (hid && UI.showHidden) h += `<button class="item" data-act="hide-hidden"><span class="av soft">${ic('lock')}</span><span class="it-main"><span class="it-top"><span class="it-name">Hide hidden chats again</span></span><span class="it-sub"><span class="tx">They stay hidden until you unlock them</span></span></span></button>`;
+  h += a.map(itemHTML).join('');
+  if (!a.length) h += `<p class="none">${UI.filter === 'groups' ? 'No group chats.' : S.chats.length ? 'All your chats are hidden.' : 'No chats yet. Use + to add your exports.'}</p>`;
+  L.innerHTML = h;
+}
+function banner() {
+  const b = $('#banner'); if (!b) return; let h = '';
+  const ban = (cls, html, act, label, pri) => `<div class="ban ${cls}"><span>${html}</span><button class="btn sm${pri ? ' pri' : ''}" data-act="${act}">${label}</button></div>`;
+  if (S.chats.length) {
+    if (!K) h = ban('warn', '<b>Not saved yet.</b> Lock these chats in an encrypted vault so you never have to import them again.', 'create', 'Create vault', true);
+    else if (F.stale && !remember) h = ban('warn', '<b>Your vault file is out of date.</b> Download it before you close this page.', 'save', 'Download', true);
+    else if (F.stale) h = ban('', 'Saved on this device. Download a copy for your phone, or as a backup.', 'save', 'Download', false);
+    else if (!remember) h = ban('', 'Opened from your vault file. Keep it on this device so you only need the passphrase next time.', 'remember', 'Remember here', false);
+  }
+  b.innerHTML = h;
+}
+function showEmpty() {
+  $('#chat').hidden = true; $('#empty').hidden = false;
+  const a = S.chats.filter(c => !c.h || UI.showHidden); let n = 0, f = Infinity, l = 0;
+  for (const c of a) { n += c.msgs.length; if (c.msgs.length) { f = Math.min(f, c.msgs[0].t); l = Math.max(l, lastT(c)); } }
+  $('#emStats').textContent = a.length ? `${nf(a.length)} chats · ${nf(n)} messages · ${shortDate(f)} to ${shortDate(l)}` : 'No chats yet. Use + to add your exports.';
+  $('#emLock').textContent = K ? `Encrypted on this device · locks after ${S.settings.lock} min without use` : 'Not in a vault yet. Create one from the banner on the left.';
+}
+
+/* ---------- conversation ---------- */
+function openChat(c, at) {
+  if (UI.chat !== c) { UI.find = null; UI.sel = -1; closeBars(); $('#selBar').hidden = true; }
+  UI.chat = c; $('#main').classList.add('open'); $('#empty').hidden = true; $('#chat').hidden = false;
+  renderHead();
+  if (at == null) { UI.start = Math.max(0, c.msgs.length - WIN); UI.end = c.msgs.length; renderMsgs(); const b = $('#msgs'); b.scrollTop = b.scrollHeight; }
+  else jumpTo(at, true);
+  $$('#list .item.on').forEach(e => e.classList.remove('on')); const it = $(`#list [data-c="${c.id}"]`); if (it) it.classList.add('on');
+  if (UI.info) renderInfo();
+}
+function closeChat() { UI.chat = null; UI.info = false; $('#info').hidden = true; $('#main').classList.remove('open'); showEmpty(); renderList(); }
+function renderHead() {
+  const c = UI.chat, n = c.msgs.length, o = others(c);
+  $('#chAv').innerHTML = avHTML(c); $('#chName').textContent = c.title;
+  $('#chSub').textContent = isGroup(c) ? o.slice(0, 5).join(', ') + (o.length > 5 ? ` and ${o.length - 5} more` : '') : `${nf(n)} messages · ${shortDate(c.msgs[0].t)} to ${shortDate(c.msgs[n - 1].t)}`;
+}
+function msgHTML(c, i, grp) {
+  const m = c.msgs[i], p = i > UI.start ? c.msgs[i - 1] : null, day = ymd(m.t); let h = '';
+  if (!p || ymd(p.t) !== day) h += `<div class="day"><span>${esc(dayLabel(m.t))}</span></div>`;
+  if (m.s < 0) return h + `<div class="sys" data-i="${i}"><span>${fmt(m.x)}</span></div>`;
+  const name = c.senders[m.s], me = isMe(name), cont = p && p.s === m.s && ymd(p.t) === day; let b = '';
+  if (grp && !me && !cont) b += `<div class="who" style="color:${col(name)}">${esc(name)}</div>`;
+  if (m.q) {
+    const qi = resolveQ(c, i), on = qi >= 0 ? sname(c, c.msgs[qi]) : '';
+    const qa = m.q.a ? (isMe(m.q.a) ? 'You' : m.q.a) : on ? (isMe(on) ? 'You' : on) : 'Quoted message';
+    b += `<button class="quote${qi >= 0 ? ' link' : ''}" ${qi >= 0 ? `data-q="${qi}" title="Go to the original message"` : 'title="The original message is not in this export" tabindex="-1"'} style="--qc:${qa === 'You' ? 'var(--accent)' : col(qa)}"><b>${esc(qa)}</b><span>${esc(m.q.x)}</span></button>`;
+  }
+  if (m.f & 8) b += mediaHTML(m);
+  const sp = 58 + (m.f & 4 ? 16 : 0) + (m.f & 2 ? 44 : 0);
+  if (m.f & 1) b += `<div class="txt del">${ic('ban', 'sm')}${me ? 'You deleted this message' : 'This message was deleted'}<span class="sp" style="width:${sp}px"></span></div>`;
+  else if (m.x) b += `<div class="txt${jumbo(m.x) ? ' jumbo' : ''}">${fmt(m.x)}<span class="sp" style="width:${sp}px"></span></div>`;
+  b += `<span class="meta">${m.f & 4 ? ic('star', 'st') : ''}${m.f & 2 ? 'Edited ' : ''}${hm(m.t)}</span>`;
+  return h + `<div class="row ${me ? 'out' : 'in'}${cont ? '' : ' tail'}${UI.sel === i ? ' sel' : ''}" data-i="${i}"><div class="bub${!(m.f & 1) && !m.x ? ' notext' : ''}">${b}</div></div>`;
+}
+function renderMsgs() {
+  const c = UI.chat, box = $('#msgs'), grp = isGroup(c); let h = '';
+  h += UI.start > 0 ? '<div class="more" id="topS">Loading earlier messages…</div>' : `<div class="sys"><span>Start of this export · ${nf(c.msgs.length)} messages${c.files && c.files.length ? ` · ${c.files.length} more files in chat info` : ''}</span></div>`;
+  for (let i = UI.start; i < UI.end; i++) h += msgHTML(c, i, grp);
+  if (UI.end < c.msgs.length) h += '<div class="more" id="botS">Loading newer messages…</div>';
+  box.innerHTML = h;
+  if (UI.find && UI.find.q) markAll(box, UI.find.q);
+  hydrate(box); watch();
+}
+function anchorRow(box) { const top = box.getBoundingClientRect().top; for (const el of box.children) { if (el.dataset.i == null) continue; if (el.getBoundingClientRect().bottom > top) return el; } return null; }
+function keepScroll(fn) { const box = $('#msgs'), a = anchorRow(box), top = a ? a.getBoundingClientRect().top : 0, ai = a ? a.dataset.i : null; fn(); if (ai != null) { const el = box.querySelector(`[data-i="${ai}"]`); if (el) box.scrollTop += el.getBoundingClientRect().top - top; } }
+let io = null, busy = false;
+function watch() {
+  if (io) io.disconnect();
+  io = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting && !busy) { busy = true; io.disconnect(); requestAnimationFrame(() => { extend(e.target.id === 'topS' ? -1 : 1); busy = false; }); break; } }, { root: $('#msgs'), rootMargin: '900px 0px' });
+  for (const id of ['topS', 'botS']) { const el = document.getElementById(id); if (el) io.observe(el); }
+}
+function extend(dir) {
+  const c = UI.chat; if (!c) return; const n = c.msgs.length;
+  if (dir < 0 && UI.start === 0 || dir > 0 && UI.end === n) return watch();
+  keepScroll(() => {
+    if (dir < 0) { UI.start = Math.max(0, UI.start - 200); if (UI.end - UI.start > MAXWIN) UI.end = UI.start + MAXWIN; }
+    else { UI.end = Math.min(n, UI.end + 200); if (UI.end - UI.start > MAXWIN) UI.start = UI.end - MAXWIN; }
+    renderMsgs();
+  });
+}
+function jumpTo(i, force) {
+  const c = UI.chat, n = c.msgs.length, box = $('#msgs'); i = Math.max(0, Math.min(n - 1, i));
+  if (force || i < UI.start || i >= UI.end) { UI.start = Math.max(0, i - WIN / 2); UI.end = Math.min(n, i + WIN / 2); renderMsgs(); }
+  const el = box.querySelector(`[data-i="${i}"]`); if (!el) return;
+  box.scrollTop = el.offsetTop - box.clientHeight / 2 + el.offsetHeight / 2;
+  el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+}
+function select(i) {
+  UI.sel = i; $$('#msgs .row.sel').forEach(r => r.classList.remove('sel'));
+  const bar = $('#selBar'); if (i < 0 || !UI.chat) { bar.hidden = true; return; }
+  const r = $(`#msgs [data-i="${i}"]`); if (r) r.classList.add('sel');
+  const st = UI.chat.msgs[i].f & 4; $('#selStar').innerHTML = ic(st ? 'star' : 'staro'); $('#selStar').setAttribute('aria-label', st ? 'Unstar' : 'Star'); bar.hidden = false;
+}
+function closeBars(clear) { $('#findBar').hidden = true; $('#dateBar').hidden = true; if (clear && UI.find) { UI.find = null; if (UI.chat) keepScroll(renderMsgs); } }
+function openBar(id, quiet) {
+  closeBars(); $('#' + id).hidden = false; const c = UI.chat;
+  if (id === 'findBar') { const inp = $('#findIn'); inp.value = UI.find ? UI.find.q : ''; updFind(); if (!quiet) inp.focus(); }
+  else { const d = $('#dateIn'); d.min = isoDay(c.msgs[0].t); d.max = isoDay(lastT(c)); if (!d.value || d.value < d.min || d.value > d.max) d.value = d.max; if (!quiet) d.focus(); }
+}
+function findHits(c, q) { const n = q.toLowerCase(), lc = lcOf(c), hits = []; for (let i = 0; i < lc.length; i++) if (lc[i].includes(n)) hits.push(i); return hits; }
+function runFind(q) {
+  const c = UI.chat; q = q.trim();
+  if (!q) { UI.find = null; updFind(); keepScroll(renderMsgs); return; }
+  const hits = findHits(c, q); UI.find = { q, hits, k: hits.length - 1 }; updFind(); keepScroll(renderMsgs);
+  if (hits.length) jumpTo(hits[UI.find.k]);
+}
+function stepFind(d) { const f = UI.find; if (!f || !f.hits.length) return; f.k = (f.k + d + f.hits.length) % f.hits.length; updFind(); jumpTo(f.hits[f.k]); }
+function updFind() { const f = UI.find; $('#findCnt').textContent = !f ? '' : f.hits.length ? `${f.k + 1} of ${nf(f.hits.length)}` : 'No results'; }
+function goDate() {
+  const v = $('#dateIn').value; if (!v) return; const [y, m, d] = v.split('-').map(Number), k = y * 10000 + m * 100 + d, a = UI.chat.msgs;
+  let lo = 0, hi = a.length; while (lo < hi) { const mid = (lo + hi) >> 1; if (ymd(a[mid].t) < k) lo = mid + 1; else hi = mid; }
+  if (lo >= a.length) lo = a.length - 1; jumpTo(lo);
+  if (ymd(a[lo].t) !== k) toast('No messages that day. Showing the nearest one after it.');
+}
+function openResult(c, i) {
+  openChat(c, i); const q = UI.q.trim();
+  if (q && UI.filter !== 'starred') { const hits = findHits(c, q); UI.find = { q, hits, k: Math.max(0, hits.indexOf(i)) }; openBar('findBar', true); keepScroll(renderMsgs); jumpTo(i); }
+}
+
+/* ---------- chat info & management ---------- */
+function renderInfo() {
+  const c = UI.chat, el = $('#info'); if (!c) { el.hidden = true; return; }
+  const cnt = new Map(), months = new Map(); let media = 0, mine = 0;
+  for (const m of c.msgs) { if (m.s < 0) continue; const n = c.senders[m.s]; cnt.set(n, (cnt.get(n) || 0) + 1); if (isMe(n)) mine++; if (m.f & 8) media++; const d = D(m.t), k = d.getUTCFullYear() * 12 + d.getUTCMonth(); months.set(k, (months.get(k) || 0) + 1); }
+  const tot = [...cnt.values()].reduce((a, b) => a + b, 0), people = [...cnt].sort((a, b) => b[1] - a[1]), ks = [...months.keys()].sort((a, b) => a - b);
+  let mh = '';
+  if (ks.length) { const to = ks[ks.length - 1], span = []; for (let k = Math.max(ks[0], to - 35); k <= to; k++) span.push([k, months.get(k) || 0]); const mx = Math.max(...span.map(s => s[1])); mh = span.map(([k, v]) => `<div class="mrow"><span>${MON[k % 12].slice(0, 3)} ${Math.floor(k / 12)}</span><i style="width:${mx ? (v ? Math.max(2, v / mx * 100) : 0) : 0}%"></i><b>${nf(v)}</b></div>`).join(''); }
+  const files = c.files && c.files.length ? `<h3>Other files in this export · ${c.files.length}</h3><div class="files">${c.files.map(id => mediaHTML({ m: id, k: kindOf(S.media[id] ? S.media[id].n : ''), f: 8 })).join('')}</div>` : '';
+  el.innerHTML = `<header class="head"><button class="ib" data-act="info-x" aria-label="Close chat info">${ic('close')}</button><b>Chat info</b></header>
+  <div class="ibody">
+    <div class="ihero">${avHTML(c, true)}<h2>${esc(c.title)}</h2><p>${isGroup(c) ? 'Group · ' + cnt.size + ' people' : 'Chat'} · ${nf(c.msgs.length)} messages${c.h ? ' · hidden' : ''}</p></div>
+    <div class="stats"><div><b>${nf(tot)}</b><span>messages</span></div><div><b>${nf(mine)}</b><span>sent by you</span></div><div><b>${nf(media)}</b><span>photos, videos and files</span></div><div><b>${esc(shortDate(c.msgs[0].t))}</b><span>first message</span></div></div>
+    <h3>People</h3>${people.map(([n, v]) => `<div class="prow"><span class="dot" style="background:${col(n)}"></span><span class="pn">${esc(n)}${isMe(n) ? ' (you)' : ''}</span><span class="pb"><i style="width:${v / people[0][1] * 100}%;background:${col(n)}"></i></span><b>${nf(v)}</b></div>`).join('') || '<p class="none">No messages from people.</p>'}
+    <h3>Messages per month${ks.length && ks[ks.length - 1] - ks[0] > 35 ? ' · last 3 years' : ''}</h3><div class="months">${mh}</div>
+    ${files}
+    <h3>Manage</h3>
+    <div class="acts col">
+      <button class="btn" data-act="rename">Rename</button>
+      <button class="btn" data-act="hide">${c.h ? 'Unhide this chat' : 'Hide this chat'}</button>
+      <button class="btn" data-act="merge">Merge into another chat</button>
+      <button class="btn danger-o" data-act="delete">Delete from vault</button>
+    </div>
+  </div>`;
+  el.hidden = false; hydrate(el);
+}
+async function toggleHide() {
+  const c = UI.chat;
+  if (!K) { const go = await ask({ title: 'Create your vault first', body: 'Hidden chats are protected by your vault passphrase.', ok: 'Create vault' }); if (go) createVault(); return; }
+  if (c.h) { delete c.h; toast('This chat is visible again.'); if (UI.info) renderInfo(); }
+  else { c.h = 1; toast('Hidden. Open “Hidden chats” with your passphrase to see it.'); UI.showHidden = false; closeChat(); }
+  renderList(); markDirty();
+}
+function rename() {
+  const c = UI.chat, d = modal(`<h2>Rename chat</h2><form id="rf"><label class="fld"><span>Name</span><input id="rn" type="text" value="${esc(c.title)}" maxlength="120" required></label><div class="acts"><button type="button" class="btn" data-x>Cancel</button><button class="btn pri">Save</button></div></form>`);
+  d.querySelector('[data-x]').onclick = closeModal;
+  $('#rf').onsubmit = e => { e.preventDefault(); const v = $('#rn').value.trim(); if (!v) return; c.title = v; closeModal(); renderHead(); renderList(); if (UI.info) renderInfo(); markDirty(); };
+}
+async function delChat() {
+  const c = UI.chat;
+  if (!(await ask({ title: `Delete “${c.title}”?`, body: 'It is removed from this vault. Your original zip file is not touched.', ok: 'Delete', danger: true }))) return;
+  S.chats = S.chats.filter(x => x !== c);
+  for (const id of Object.keys(S.media)) if (S.media[id].c === c.id) { delete S.media[id]; NEW.delete(id); }
+  closeChat(); markDirty(); toast('Chat deleted from the vault.');
+}
+function guessMap(src, dst, sw) {
+  const cnt = new Map(); for (const m of dst.msgs) if (m.s >= 0) cnt.set(m.s, (cnt.get(m.s) || 0) + 1);
+  const dMe = dst.senders.find(isMe) || 'You', top = dst.senders.map((n, i) => [n, cnt.get(i) || 0]).filter(([n]) => !isMe(n)).sort((a, b) => b[1] - a[1]).map(a => a[0])[0];
+  const oneToOne = src.senders.filter(n => !isMe(n)).length <= 1;
+  const g = src.senders.map(n => { if (sw && isMe(n)) return top || '__new'; if (sw && oneToOne) return dMe; const ex = dst.senders.find(x => nn(x) === nn(n)); if (ex) return ex; if (isMe(n)) return dMe; return '__new'; });
+  const open = g.filter(x => x === '__new').length;
+  if (open === 1 && src.senders.length <= 2 && !g.some(x => nn(x) === nn(dMe))) g[g.indexOf('__new')] = dMe;
+  return g;
+}
+function mergeDlg() {
+  const src = UI.chat, targets = S.chats.filter(c => c !== src).sort((a, b) => a.title.localeCompare(b.title));
+  if (!targets.length) return toast('There is no other chat to merge into.');
+  const d = modal(`<h2>Merge “${esc(src.title)}” into another chat</h2>
+    <p>Use this when you get the same chat from someone else's export. Messages that are already there are skipped, and any photos in this export are added to the matching messages.</p>
+    <label class="fld"><span>Chat to merge into</span><select id="mT">${targets.map(c => `<option value="${c.id}">${esc(c.title)}</option>`).join('')}</select></label>
+    <label class="chk"><input type="checkbox" id="mSw"><span>This export came from the other person's phone, so their “You” means them</span></label>
+    <div id="mMap"></div>
+    <div class="acts"><button class="btn" data-x>Cancel</button><button class="btn pri" id="mGo">Merge</button></div>`, { wide: true });
+  const dst = () => S.chats.find(c => c.id === $('#mT').value);
+  const draw = () => { const t = dst(), g = guessMap(src, t, $('#mSw').checked);
+    $('#mMap').innerHTML = '<h3>Who is who</h3>' + src.senders.map((n, i) => `<div class="maprow"><span>${esc(n)}</span>${ic('back', 'flip')}<select data-s="${i}" aria-label="Match ${esc(n)}">${t.senders.map(x => `<option value="${esc(x)}"${nn(x) === nn(g[i]) ? ' selected' : ''}>${esc(x)}${isMe(x) ? ' (you)' : ''}</option>`).join('')}<option value="__new"${g[i] === '__new' ? ' selected' : ''}>Someone new: ${esc(n)}</option></select></div>`).join(''); };
+  draw(); $('#mT').onchange = draw; $('#mSw').onchange = draw;
+  d.querySelector('[data-x]').onclick = closeModal;
+  $('#mGo').onclick = () => {
+    const t = dst(), map = src.senders.map((n, i) => { const v = $(`#mMap select[data-s="${i}"]`).value; return v === '__new' ? n : v; });
+    const added = mergeMsgs(t, src, m => map[m.s]); S.chats = S.chats.filter(c => c !== src); sortChats();
+    closeModal(); UI.info = false; $('#info').hidden = true; openChat(t); renderList(); markDirty(); toast(`Added ${nf(added)} messages to “${t.title}”.`);
+  };
+}
+
+/* ---------- dialogs ---------- */
+function modal(html, { wide = false, close = true } = {}) {
+  const m = $('#modal'); m.innerHTML = `<div class="dlg${wide ? ' wide' : ''}" role="dialog" aria-modal="true">${html}</div>`; m.hidden = false; m.dataset.close = close ? '1' : '';
+  onCancel = null; const f = m.querySelector('[autofocus],input:not([type=checkbox]),select,button'); setTimeout(() => f && f.focus(), 30); return m.firstElementChild;
+}
+function closeModal() { const m = $('#modal'); m.hidden = true; m.innerHTML = ''; }
+function dismiss() { if ($('#modal').hidden || !$('#modal').dataset.close) return false; const c = onCancel; onCancel = null; closeModal(); if (c) c(); return true; }
+function ask({ title, body = '', ok = 'OK', cancel = 'Cancel', danger = false }) {
+  return new Promise(res => {
+    const d = modal(`<h2>${esc(title)}</h2>${body ? `<p>${body}</p>` : ''}<div class="acts"><button class="btn" data-x="0">${esc(cancel)}</button><button class="btn ${danger ? 'danger' : 'pri'}" data-x="1">${esc(ok)}</button></div>`);
+    onCancel = () => res(null);
+    d.addEventListener('click', e => { const b = e.target.closest('[data-x]'); if (b) { onCancel = null; closeModal(); res(b.dataset.x === '1'); } });
+  });
+}
+function progress(t, f) {
+  if (!$('#modal .prog-dlg')) modal('<div class="prog-dlg"><h2 id="pgT"></h2><div class="prog"><i id="pgB"></i></div><p class="muted">Everything is processed on this device.</p></div>', { close: false });
+  $('#pgT').textContent = t; const b = $('#pgB'); b.classList.toggle('ind', f == null); if (f != null) b.style.width = Math.round(f * 100) + '%';
+}
+function strength(p) { p = cleanPass(p); let s = 0; if (p.length >= 10) s++; if (p.length >= 16) s++; if (p.length >= 22) s++; if (/[a-z]/.test(p) && /[A-Z]/.test(p)) s++; if (/\d/.test(p)) s++; if (/[^A-Za-z0-9 ]/.test(p)) s++; if (p.split(' ').length >= 4) s += 2; const l = s < 3 ? 'weak' : s < 5 ? 'okay' : 'strong'; return { p: Math.min(100, s * 14 + 10), l, t: l === 'weak' ? 'Weak. Make it longer.' : l === 'okay' ? 'Okay. Longer is better.' : 'Strong.' }; }
+function passModal({ mode, err = '' }) {
+  return new Promise(res => {
+    const create = mode !== 'verify';
+    const title = mode === 'create' ? 'Lock your chats with a passphrase' : mode === 'change' ? 'Choose a new passphrase' : mode === 'current' ? 'Enter your current passphrase' : 'Enter your passphrase';
+    const d = modal(`<h2>${title}</h2>
+      ${mode === 'create' ? '<p>Your chats are encrypted with it, and nothing can open them without it. If you forget it, they cannot be recovered by anyone. Four or five random words work well, like <i>mango river seven lamp</i>. Spaces at the ends are ignored.</p>' : ''}
+      ${mode === 'verify' ? '<p>Hidden chats need your passphrase.</p>' : ''}
+      <form id="pf"><label class="fld"><span>Passphrase</span><input type="password" id="p1" autocomplete="${create ? 'new-password' : 'current-password'}"></label>
+      ${create ? '<label class="fld"><span>Type it again</span><input type="password" id="p2" autocomplete="new-password"></label><div class="meter"><i id="pm"></i></div><p class="hint" id="ph"></p>' : ''}
+      ${mode === 'create' ? '<label class="chk"><input type="checkbox" id="prem" checked><span>Remember on this device (kept encrypted)</span></label>' : ''}
+      <p class="err" id="pe">${esc(err)}</p>
+      <div class="acts"><button type="button" class="btn" data-x>Cancel</button><button class="btn pri">${create ? 'Encrypt and save' : 'Unlock'}</button></div></form>`);
+    onCancel = () => res(null);
+    d.querySelector('[data-x]').onclick = () => { onCancel = null; closeModal(); res(null); };
+    const p1 = $('#p1'), p2 = $('#p2');
+    if (p2) p1.oninput = () => { const s = strength(p1.value); $('#pm').style.width = s.p + '%'; $('#pm').dataset.l = s.l; $('#ph').textContent = s.t; };
+    $('#pf').onsubmit = e => {
+      e.preventDefault(); const v = p1.value;
+      if (!cleanPass(v)) return;
+      if (create) { if (cleanPass(v).length < 10) return ($('#pe').textContent = 'Use at least 10 characters.'); if (cleanPass(v) !== cleanPass(p2.value)) return ($('#pe').textContent = 'The two entries are different.'); }
+      const rem = $('#prem'); onCancel = null; closeModal(); res({ pass: v, remember: rem ? rem.checked : remember });
+    };
+  });
+}
+let tT = 0;
+function toast(t) { if (!t) return; const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(tT); tT = setTimeout(() => el.classList.remove('on'), 3800); }
+
+/* ---------- vault actions ---------- */
+async function createVault() {
+  const r = await passModal({ mode: 'create' }); if (!r) return;
+  if (r.remember && hadSaved && !(await ask({ title: 'Replace the saved vault?', body: 'Another vault is already remembered on this device. This one will replace it. That vault\'s own file is not affected.', ok: 'Replace' }))) r.remember = false;
+  progress('Encrypting your chats…', null);
+  try { K = await deriveKey(r.pass, crypto.getRandomValues(new Uint8Array(16)), ITER); remember = r.remember; await persist(); if (remember) hadSaved = true; }
+  catch (e) { closeModal(); K = null; return toast('Could not create the vault: ' + e.message); }
+  closeModal(); renderList(); showEmpty();
+  const go = await ask({ title: 'Your vault is ready', body: `Your chats are encrypted${remember ? ' and remembered on this device' : ''}. Download the vault file to keep a backup and to open your chats on your phone.`, ok: 'Download vault file', cancel: 'Later' });
+  if (go) download();
+}
+async function changePass() {
+  const cur = await passModal({ mode: 'current' }); if (!cur) return;
+  progress('Checking…', null); const ok = await verifyPass(cur.pass); closeModal();
+  if (!ok) return toast('That passphrase is not right.');
+  const r = await passModal({ mode: 'change' }); if (!r) return;
+  progress('Re-encrypting everything…', null);
+  try { await persist(await deriveKey(r.pass, crypto.getRandomValues(new Uint8Array(16)), ITER)); closeModal(); toast('Passphrase changed. Download a fresh vault file; older files still open with the old passphrase.'); }
+  catch (e) { closeModal(); toast('Could not change it: ' + e.message); }
+}
+async function showHidden() {
+  if (!K) return; let err = '';
+  for (;;) { const r = await passModal({ mode: 'verify', err }); if (!r) return; progress('Checking…', null); const ok = await verifyPass(r.pass); closeModal(); if (ok) break; err = 'That passphrase is not right.'; }
+  UI.showHidden = true; renderList(); showEmpty();
+}
+async function rememberHere() {
+  if (!K) return;
+  if (hadSaved && !(await ask({ title: 'Replace the saved vault?', body: 'Another vault is already remembered on this device. This one will replace it.', ok: 'Replace' }))) return;
+  remember = true; try { await persist(); hadSaved = remember; if (remember) toast('Remembered on this device. Next time you only need the passphrase.'); } catch (e) { toast('Could not save: ' + e.message); }
+}
+async function forget() {
+  if (!(await ask({ title: 'Forget the saved vault on this device?', body: 'The encrypted copy kept in this browser is removed. Your downloaded vault file is not affected. If you have no vault file, these chats will be gone for good.', ok: 'Forget', danger: true }))) return;
+  await idbDel('vault'); remember = false; hadSaved = false;
+  if ($('#main').hidden) { pendingVault = null; showGate('start'); } else banner();
+  toast('Removed from this device.');
+}
+async function wipe() {
+  clearTimeout(saveT); for (const u of URLS.values()) URL.revokeObjectURL(u); URLS.clear(); NEW.clear();
+  S = blank(); K = null; V = null; F.dirty = false; F.stale = false;
+  Object.assign(UI, { chat: null, info: false, showHidden: false, sel: -1, find: null, q: '' });
+  $('#q').value = ''; $('#list').innerHTML = ''; $('#msgs').innerHTML = ''; $('#info').hidden = true; $('#info').innerHTML = ''; $('#selBar').hidden = true;
+  $('#chat').hidden = true; $('#empty').hidden = false; $('#main').classList.remove('open'); closeBars(); closeModal(); veil(false);
+}
+async function lock() { if (!K) return; clearTimeout(saveT); if (F.dirty) { try { await persist(); } catch {} } const blob = V && V.zip.blob; await wipe(); pendingVault = blob; showGate('unlock'); }
+async function lockBtn() {
+  if (K) return lock();
+  const go = await ask({ title: 'Lock and clear?', body: 'These chats are not in a vault yet, so locking clears them from this page. Your zip files are not touched.', ok: 'Create vault instead', cancel: 'Clear anyway' });
+  if (go === null) return; if (go) return createVault();
+  await wipe(); showGate(pendingVault ? 'unlock' : 'start');
+}
+function settings() {
+  const s = S.settings;
+  const d = modal(`<h2>Settings</h2>
+    <label class="fld"><span>Your names in the chats</span><input id="sMe" type="text" value="${esc(s.me.join(', '))}"><small>Messages from these names show on the right as yours. Separate them with commas.</small></label>
+    <label class="fld"><span>Lock automatically</span><select id="sLock">${[1, 2, 5, 10, 15, 30, 60].map(v => `<option value="${v}"${v === s.lock ? ' selected' : ''}>After ${v} minute${v > 1 ? 's' : ''} without use</option>`).join('')}</select></label>
+    <label class="chk"><input type="checkbox" id="sBlur"${s.blur ? ' checked' : ''}><span>Blur the chats when I switch to another tab or app</span></label>
+    <label class="chk"><input type="checkbox" id="sRem"${remember ? ' checked' : ''}${K ? '' : ' disabled'}><span>Remember the encrypted vault on this device${K ? '' : ' (create a vault first)'}</span></label>
+    <div class="acts" style="justify-content:flex-start">${K ? `<button class="btn" data-act="m-save">Download vault file</button><button class="btn" data-act="m-pass">Change passphrase</button>` : '<button class="btn pri" data-act="m-create">Create vault</button>'}${hadSaved ? '<button class="btn danger-o" data-act="m-forget">Forget this device</button>' : ''}</div>
+    <div class="acts"><button class="btn pri" data-x>Done</button></div>`);
+  d.querySelector('[data-x]').onclick = async () => {
+    const me = $('#sMe').value.split(',').map(x => x.trim()).filter(Boolean), lk = +$('#sLock').value, bl = $('#sBlur').checked, rm = $('#sRem').checked;
+    closeModal();
+    const changed = me.join('|') !== s.me.join('|') || lk !== s.lock || bl !== s.blur;
+    s.me = me.length ? me : ['You']; s.lock = lk; s.blur = bl;
+    if (changed) { for (const c of S.chats) for (const m of c.msgs) delete m._qi; renderList(); if (UI.chat) { renderHead(); keepScroll(renderMsgs); if (UI.info) renderInfo(); } else showEmpty(); markDirty(); }
+    if (K && rm !== remember) { if (rm) await rememberHere(); else { await idbDel('vault'); remember = false; hadSaved = false; banner(); toast('No longer kept on this device.'); } }
+  };
+}
+function importDlg() {
+  const d = modal(`<h2>Add chats</h2><p>Drop chat zips anywhere on this page, or choose them. Adding a chat you already have only brings in the messages that are new.</p><div class="acts"><button class="btn" data-x>Cancel</button>${coarse ? '' : '<button class="btn" data-act="pick-dir">Choose a folder</button>'}<button class="btn pri" data-act="pick-files">Choose files</button></div>`);
+  d.querySelector('[data-x]').onclick = closeModal;
+}
+
+/* ---------- screens ---------- */
+function showGate(mode) {
+  const u = mode === 'unlock';
+  $('#main').hidden = true; $('#gate').hidden = false; veil(false);
+  $('#gUnlock').hidden = !u; $('#gStart').hidden = u; $('#gBack').hidden = !(hadSaved && !u); $('#gForget').hidden = !(hadSaved && remember); $('#gErr').textContent = '';
+  $('#gTitle').textContent = u ? 'Your chats are locked' : 'Read every chat you exported, in one place';
+  $('#gSub').textContent = u ? (remember ? 'Your encrypted vault is saved on this device. Enter your passphrase to open it.' : 'Vault file loaded. Enter its passphrase to open it.') : 'Drop in all your chat zips at once. Each one becomes its own chat you can open, search and star, and nothing leaves this device.';
+  if (u) setTimeout(() => $('#gPass').focus(), 60);
+}
+function enterApp() {
+  $('#gate').hidden = true; $('#main').hidden = false; UI.chat = null; UI.showHidden = false;
+  sortChats(); renderList(); showEmpty(); banner();
+  if (heldFiles) { const l = heldFiles; heldFiles = null; setTimeout(() => handleFiles(l), 50); }
+}
+function veil(on) { $('#veil').hidden = !(on && K && S.settings.blur && !$('#main').hidden); }
+
+/* ---------- actions & events ---------- */
+async function act(a) {
+  const c = UI.chat;
+  switch (a) {
+    case 'pick-files': $('#inFiles').click(); return;
+    case 'pick-dir': $('#inDir').click(); return;
+    case 'import': return importDlg();
+    case 'settings': return settings();
+    case 'lock': return lockBtn();
+    case 'save': return download();
+    case 'create': return createVault();
+    case 'remember': return rememberHere();
+    case 'back': $('#main').classList.remove('open'); select(-1); closeBars(); return;
+    case 'find': return $('#findBar').hidden ? openBar('findBar') : closeBars(true);
+    case 'date': return $('#dateBar').hidden ? openBar('dateBar') : closeBars();
+    case 'bar-x': return closeBars(true);
+    case 'find-up': return stepFind(-1);
+    case 'find-down': return stepFind(1);
+    case 'date-go': return goDate();
+    case 'date-first': return jumpTo(0);
+    case 'date-last': return jumpTo(c.msgs.length - 1);
+    case 'info': UI.info = !UI.info; if (UI.info) renderInfo(); else $('#info').hidden = true; return;
+    case 'info-x': UI.info = false; $('#info').hidden = true; return;
+    case 'sel-x': return select(-1);
+    case 'sel-star': { const i = UI.sel, m = c.msgs[i]; m.f = (m.f | 0) ^ 4; if (!m.f) delete m.f; keepScroll(renderMsgs); select(i); markDirty(); toast(m.f & 4 ? 'Starred' : 'Unstarred'); if (UI.filter === 'starred') renderList(); return; }
+    case 'sel-copy': { const m = c.msgs[UI.sel], t = m.x || m.n || ''; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('Copied'), () => toast('Copying was blocked here. Select the text and copy it instead.')); return select(-1); }
+    case 'show-hidden': return showHidden();
+    case 'hide-hidden': UI.showHidden = false; if (c && c.h) closeChat(); else { renderList(); if (!c) showEmpty(); } return;
+    case 'rename': return rename();
+    case 'hide': return toggleHide();
+    case 'merge': return mergeDlg();
+    case 'delete': return delChat();
+    case 'g-other': $('#gUnlock').hidden = true; $('#gStart').hidden = false; $('#gBack').hidden = !hadSaved; $('#gTitle').textContent = 'Open a vault file or add chats'; $('#gSub').textContent = 'Drop your vault file or chat zips, or choose them.'; return;
+    case 'g-back': { const v = await idbGet('vault'); if (v) { pendingVault = v; remember = true; } showGate(pendingVault ? 'unlock' : 'start'); return; }
+    case 'g-forget': return forget();
+    case 'm-pass': closeModal(); return changePass();
+    case 'm-create': closeModal(); return createVault();
+    case 'm-forget': closeModal(); return forget();
+    case 'm-save': closeModal(); return download();
+  }
+}
+function bind() {
+  for (const el of $$('[data-ic]')) el.outerHTML = ic(el.dataset.ic, el.className);
+  for (const el of $$('[data-art]')) el.innerHTML = ART;
+  if (coarse) for (const el of $$('[data-desk]')) el.hidden = true;
+  document.addEventListener('click', e => {
+    const t = e.target;
+    if (t === $('#modal')) { dismiss(); return; }
+    const a = t.closest('[data-act]'); if (a) { e.preventDefault(); act(a.dataset.act); return; }
+    const f = t.closest('[data-f]'); if (f) { UI.filter = f.dataset.f; $$('.chips [data-f]').forEach(x => x.classList.toggle('on', x === f)); renderList(); return; }
+    const it = t.closest('[data-c]'); if (it) { const c = S.chats.find(x => x.id === it.dataset.c); if (c) openChat(c); return; }
+    const r = t.closest('[data-r]'); if (r) { const [id, i] = r.dataset.r.split(':'), c = S.chats.find(x => x.id === id); if (c) openResult(c, +i); return; }
+    const v = t.closest('[data-view]'); if (v) { viewMedia(v.dataset.view); return; }
+    const q = t.closest('.quote.link'); if (q) { jumpTo(+q.dataset.q); return; }
+    if (t.closest('a,video,audio,button,input,select,label,.dlg')) return;
+    const row = t.closest('#msgs .row'); if (row && !String(getSelection()).trim()) { const i = +row.dataset.i; select(i === UI.sel ? -1 : i); }
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    if (dismiss()) return;
+    if (!$('#veil').hidden) return veil(false);
+    if (UI.sel >= 0) return select(-1);
+    if (!$('#findBar').hidden || !$('#dateBar').hidden) return closeBars(true);
+    if (UI.info) { UI.info = false; $('#info').hidden = true; }
+  });
+  let qT = 0; $('#q').addEventListener('input', e => { clearTimeout(qT); qT = setTimeout(() => { UI.q = e.target.value; renderList(); }, 180); });
+  let fT = 0; $('#findIn').addEventListener('input', e => { clearTimeout(fT); fT = setTimeout(() => runFind(e.target.value), 250); });
+  $('#findIn').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); clearTimeout(fT); if (!UI.find || UI.find.q !== e.target.value.trim()) runFind(e.target.value); else stepFind(e.shiftKey ? 1 : -1); } });
+  $('#dateIn').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); goDate(); } });
+  $('#inFiles').onchange = e => { const l = [...e.target.files].map(f => ({ file: f, path: f.name })); e.target.value = ''; closeModal(); handleFiles(l); };
+  $('#inDir').onchange = e => { const l = [...e.target.files].map(f => ({ file: f, path: f.webkitRelativePath || f.name })); e.target.value = ''; closeModal(); handleFiles(l); };
+  $('#gForm').onsubmit = async e => {
+    e.preventDefault(); const p = $('#gPass').value; if (!cleanPass(p) || !pendingVault) return;
+    const b = $('#gGo'); b.disabled = true; b.textContent = 'Unlocking…'; $('#gErr').textContent = '';
+    try { await unlock(pendingVault, p); $('#gPass').value = ''; pendingVault = null; }
+    catch (err) { $('#gErr').textContent = err.message; $('#gPass').select(); }
+    finally { b.disabled = false; b.textContent = 'Unlock'; }
+  };
+  const hasFiles = e => e.dataTransfer && [...e.dataTransfer.types].includes('Files');
+  let dn = 0;
+  addEventListener('dragenter', e => { if (!hasFiles(e)) return; e.preventDefault(); dn++; $('#dropov').hidden = false; });
+  addEventListener('dragover', e => { if (!hasFiles(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; });
+  addEventListener('dragleave', e => { if (!hasFiles(e)) return; if (--dn <= 0) { dn = 0; $('#dropov').hidden = true; } });
+  addEventListener('drop', e => { if (!hasFiles(e)) return; e.preventDefault(); dn = 0; $('#dropov').hidden = true; const p = collectDrop(e.dataTransfer); p.then(handleFiles, err => toast('Could not read the dropped files: ' + err.message)); });
+  let lastAct = Date.now(); const touch = () => { lastAct = Date.now(); };
+  for (const ev of ['pointerdown', 'keydown', 'wheel', 'touchstart']) addEventListener(ev, touch, { passive: true, capture: true });
+  $('#msgs').addEventListener('scroll', touch, { passive: true });
+  const idle = () => { if (K && S.settings.lock > 0 && Date.now() - lastAct > S.settings.lock * 60000) lock(); };
+  setInterval(idle, 10000);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) veil(true); else idle(); });
+  addEventListener('blur', () => veil(true)); addEventListener('focus', () => veil(false));
+  $('#veil').addEventListener('click', () => veil(false));
+}
+async function init() {
+  bind();
+  if (!window.crypto || !crypto.subtle || typeof DecompressionStream === 'undefined') { showGate('start'); $('#gSub').textContent = 'This browser is too old for Chat Vault. Please open it in an up-to-date Chrome, Edge, Brave, Firefox or Safari.'; $('#gStart').hidden = true; return; }
+  const v = await idbGet('vault');
+  if (v && v.size) { pendingVault = v; remember = true; hadSaved = true; showGate('unlock'); } else showGate('start');
+}
+init();
+})();
+</script>
+</body>
+</html>
